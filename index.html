@@ -1,0 +1,2747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Complete Home · Field CRM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<style>
+:root{
+  --bg:#060b18;--s1:#09101f;--s2:#0c1526;--s3:#101c30;
+  --wire:#1a2540;--wire2:#1e2d4a;--wire3:#243355;
+  --t0:#f0f4ff;--t1:#a8b8d8;--t2:#5a7299;--t3:#344060;
+  --blue:#2563eb;--blue-g:rgba(37,99,235,.12);--blue-r:rgba(37,99,235,.3);
+  --jade:#059669;--jade-g:rgba(5,150,105,.12);
+  --amber:#d97706;--amber-g:rgba(217,119,6,.12);
+  --ember:#dc2626;--ember-g:rgba(220,38,38,.12);
+  --violet:#7c3aed;--violet-g:rgba(124,58,237,.12);
+  --gold:#b45309;
+  --head:'Archivo Black',sans-serif;
+  --font:'Archivo',sans-serif;
+  --mono:'DM Mono',monospace;
+  --nh:52px;--nw:220px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--t0);font-family:var(--font);font-size:13px}
+::selection{background:rgba(37,99,235,.3);color:var(--t0)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--wire2);border-radius:4px}
+
+/* ─── AUTH SCREEN ───────────────────────────────────────── */
+#auth{
+  position:fixed;inset:0;z-index:9000;
+  background:radial-gradient(ellipse at 30% 40%,rgba(37,99,235,.08),transparent 60%),
+             radial-gradient(ellipse at 70% 60%,rgba(5,150,105,.05),transparent 60%),
+             var(--bg);
+  display:flex;align-items:center;justify-content:center;
+}
+.auth-wrap{width:400px;max-width:95vw}
+.auth-logo{
+  text-align:center;margin-bottom:32px;
+}
+.auth-logo-mark{
+  width:56px;height:56px;border-radius:14px;
+  background:linear-gradient(135deg,var(--blue),#1d4ed8);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-size:26px;box-shadow:0 8px 32px rgba(37,99,235,.4);
+  margin-bottom:12px;
+}
+.auth-app-name{
+  font-family:var(--head);font-size:22px;letter-spacing:.5px;
+  color:var(--t0);display:block;
+}
+.auth-tagline{font-size:11px;color:var(--t2);font-family:var(--mono);letter-spacing:1px;margin-top:4px}
+.auth-card{
+  background:var(--s2);border:1px solid var(--wire2);
+  border-radius:16px;padding:28px;
+  box-shadow:0 24px 80px rgba(0,0,0,.6);
+}
+.auth-tabs{
+  display:flex;gap:4px;margin-bottom:24px;
+  background:var(--s1);border-radius:9px;padding:3px;
+}
+.atab{
+  flex:1;padding:7px;border-radius:7px;
+  font-size:11.5px;font-weight:600;font-family:var(--mono);
+  letter-spacing:.5px;text-transform:uppercase;
+  border:none;cursor:pointer;color:var(--t2);background:transparent;
+  transition:all .15s;
+}
+.atab.on{background:var(--s3);color:var(--t0);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.auth-field{margin-bottom:14px}
+.auth-label{display:block;font-size:10px;font-family:var(--mono);letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--t2);margin-bottom:5px}
+.auth-input,.auth-select{
+  width:100%;background:rgba(0,0,0,.25);border:1px solid var(--wire2);
+  border-radius:8px;color:var(--t0);padding:9px 12px;
+  font-size:13px;font-family:var(--font);outline:none;
+  transition:border-color .15s;
+}
+.auth-input:focus,.auth-select:focus{border-color:var(--blue-r);box-shadow:0 0 0 3px var(--blue-g)}
+.auth-select{cursor:pointer;background:var(--s3)}
+.auth-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.auth-btn{
+  width:100%;padding:11px;border-radius:9px;
+  font-size:12px;font-weight:700;font-family:var(--head);
+  letter-spacing:.5px;
+  background:linear-gradient(135deg,var(--blue),#1d4ed8);
+  border:none;color:#fff;cursor:pointer;
+  transition:all .15s;margin-top:6px;
+  box-shadow:0 4px 16px rgba(37,99,235,.35);
+}
+.auth-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(37,99,235,.45)}
+.auth-err{font-size:11px;color:var(--ember);font-family:var(--mono);margin-top:8px;min-height:16px}
+.auth-divider{
+  text-align:center;font-size:10px;font-family:var(--mono);
+  color:var(--t3);letter-spacing:1px;margin:12px 0;
+}
+
+/* ─── APP SHELL ──────────────────────────────────────────── */
+#app{display:none;height:100vh;overflow:hidden}
+
+/* SIDEBAR NAV */
+#nav{
+  position:fixed;left:0;top:0;bottom:0;width:var(--nw);
+  background:var(--s1);border-right:1px solid var(--wire);
+  display:flex;flex-direction:column;z-index:200;
+  transition:transform .3s;
+}
+.nav-brand{
+  padding:16px 18px;border-bottom:1px solid var(--wire);
+  display:flex;align-items:center;gap:10px;flex-shrink:0;
+}
+.nav-brand-mark{
+  width:32px;height:32px;border-radius:8px;
+  background:linear-gradient(135deg,var(--blue),#1d4ed8);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;flex-shrink:0;
+}
+.nav-brand-name{font-family:var(--head);font-size:14px;color:var(--t0);letter-spacing:.3px}
+.nav-brand-sub{font-size:9px;font-family:var(--mono);color:var(--t2);letter-spacing:1px}
+.nav-section-lbl{
+  font-size:8.5px;font-family:var(--mono);letter-spacing:2px;
+  text-transform:uppercase;color:var(--t3);
+  padding:14px 18px 4px;
+}
+.nav-items{flex:1;overflow-y:auto;padding:6px 8px}
+.ntab{
+  display:flex;align-items:center;gap:10px;
+  width:100%;padding:9px 10px;border-radius:8px;
+  font-size:12px;font-weight:500;
+  border:none;cursor:pointer;color:var(--t2);background:transparent;
+  transition:all .12s;text-align:left;margin-bottom:1px;
+  position:relative;
+}
+.ntab:hover{background:var(--s2);color:var(--t1)}
+.ntab.on{background:var(--blue-g);color:var(--t0);border-left:2px solid var(--blue)}
+.ntab.on .ntab-ico{color:var(--blue)}
+.ntab-ico{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.ntab-lbl{flex:1}
+.ntab-badge{
+  font-size:9px;font-family:var(--mono);font-weight:700;
+  background:var(--blue);color:#fff;
+  padding:1px 6px;border-radius:9px;min-width:18px;text-align:center;
+}
+.nav-footer{
+  padding:12px 8px;border-top:1px solid var(--wire);flex-shrink:0;
+}
+.nav-user{
+  display:flex;align-items:center;gap:9px;
+  padding:8px 10px;border-radius:8px;cursor:pointer;
+  transition:background .12s;
+}
+.nav-user:hover{background:var(--s2)}
+.nav-av{
+  width:30px;height:30px;border-radius:8px;
+  background:var(--blue-g);border:1px solid var(--blue-r);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--head);font-size:11px;color:var(--blue);
+  flex-shrink:0;
+}
+.nav-uname{font-size:12px;font-weight:600;color:var(--t0)}
+.nav-urole{font-size:9px;font-family:var(--mono);color:var(--t2);letter-spacing:.5px;text-transform:uppercase}
+.nav-conn{
+  display:flex;align-items:center;gap:6px;
+  padding:6px 10px;font-size:10px;font-family:var(--mono);
+  color:var(--t2);
+}
+.conn-dot{width:6px;height:6px;border-radius:50%;background:var(--t3);flex-shrink:0}
+.conn-dot.live{background:var(--jade);box-shadow:0 0 6px var(--jade);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ─── MAIN CONTENT ───────────────────────────────────────── */
+#main{
+  margin-left:var(--nw);height:100vh;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.topbar{
+  height:var(--nh);background:var(--s1);border-bottom:1px solid var(--wire);
+  display:flex;align-items:center;gap:12px;padding:0 20px;
+  flex-shrink:0;position:sticky;top:0;z-index:100;
+}
+.topbar-title{
+  font-family:var(--head);font-size:16px;color:var(--t0);
+  letter-spacing:.3px;flex:1;
+}
+.topbar-sub{font-size:10px;font-family:var(--mono);color:var(--t2);margin-top:1px}
+.topbar-acts{display:flex;align-items:center;gap:8px}
+.view-body{flex:1;overflow-y:auto;padding:20px}
+
+/* ─── VIEWS ──────────────────────────────────────────────── */
+.view{display:none}
+.view.on{display:block}
+.view-full{display:none;flex:1;overflow:hidden}
+.view-full.on{display:flex}
+
+/* ─── BUTTONS ────────────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:7px 14px;border-radius:8px;
+  font-size:11px;font-weight:700;font-family:var(--mono);
+  letter-spacing:.3px;text-transform:uppercase;
+  border:1px solid transparent;cursor:pointer;transition:all .15s;
+  white-space:nowrap;
+}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 2px 8px rgba(37,99,235,.3)}
+.btn-primary:hover{background:#1d4ed8;box-shadow:0 4px 12px rgba(37,99,235,.4)}
+.btn-ghost{background:transparent;border-color:var(--wire2);color:var(--t1)}
+.btn-ghost:hover{background:var(--s3);border-color:var(--wire3);color:var(--t0)}
+.btn-jade{background:var(--jade-g);border-color:rgba(5,150,105,.3);color:#34d399}
+.btn-jade:hover{background:rgba(5,150,105,.2)}
+.btn-amber{background:var(--amber-g);border-color:rgba(217,119,6,.3);color:#fbbf24}
+.btn-ember{background:var(--ember-g);border-color:rgba(220,38,38,.3);color:#f87171}
+.btn-sm{padding:5px 10px;font-size:10px}
+.btn-lg{padding:10px 20px;font-size:12px}
+.btn-icon{padding:7px;border-radius:7px}
+
+/* ─── CARDS ─────────────────────────────────────────────── */
+.card{
+  background:var(--s2);border:1px solid var(--wire);
+  border-radius:12px;overflow:hidden;
+}
+.card-hd{
+  padding:14px 18px;border-bottom:1px solid var(--wire);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-hd h3{
+  font-family:var(--head);font-size:13px;color:var(--t0);
+  letter-spacing:.3px;text-transform:uppercase;
+}
+.card-hd-sub{font-size:10px;font-family:var(--mono);color:var(--t2)}
+.card-body{padding:18px}
+
+/* ─── KPI TILES ─────────────────────────────────────────── */
+.kpi-grid{display:grid;gap:12px;margin-bottom:20px}
+.kpi-grid-4{grid-template-columns:repeat(4,1fr)}
+.kpi-grid-6{grid-template-columns:repeat(6,1fr)}
+.kpi{
+  background:var(--s2);border:1px solid var(--wire);
+  border-radius:12px;padding:16px;
+  transition:border-color .15s;position:relative;overflow:hidden;
+}
+.kpi::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--kc,var(--blue));
+}
+.kpi:hover{border-color:var(--wire2)}
+.kpi-lbl{font-size:9px;font-family:var(--mono);letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--t2);margin-bottom:8px}
+.kpi-val{
+  font-family:var(--head);font-size:24px;color:var(--t0);
+  letter-spacing:-.5px;line-height:1;
+}
+.kpi-sub{font-size:10px;font-family:var(--mono);color:var(--t2);margin-top:4px}
+.kpi-delta{font-size:10px;font-family:var(--mono);margin-top:2px}
+.kpi-delta.up{color:var(--jade)}
+.kpi-delta.dn{color:var(--ember)}
+.kpi-blue{--kc:var(--blue)}
+.kpi-jade{--kc:var(--jade)}
+.kpi-amber{--kc:var(--amber)}
+.kpi-violet{--kc:var(--violet)}
+.kpi-ember{--kc:var(--ember)}
+.kpi-gold{--kc:var(--gold)}
+@keyframes kpi-flash{0%{background:rgba(37,99,235,.08)}100%{background:transparent}}
+.kpi-flash{animation:kpi-flash .6s ease}
+
+/* ─── GRID LAYOUTS ───────────────────────────────────────── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.g-7030{display:grid;grid-template-columns:70% 1fr;gap:14px}
+.g-6040{display:grid;grid-template-columns:60% 1fr;gap:14px}
+
+/* ─── TABLE ─────────────────────────────────────────────── */
+.tbl-wrap{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{
+  padding:9px 12px;text-align:left;
+  font-size:9px;font-family:var(--mono);letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--t2);
+  border-bottom:1px solid var(--wire);
+  background:var(--s1);position:sticky;top:0;z-index:5;
+  white-space:nowrap;cursor:pointer;user-select:none;
+}
+.tbl th:hover{color:var(--t1)}
+.tbl th.sort-asc::after{content:' ↑'}
+.tbl th.sort-desc::after{content:' ↓'}
+.tbl td{
+  padding:10px 12px;border-bottom:1px solid var(--wire);
+  font-size:12px;color:var(--t1);
+  max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.tbl tr:hover td{background:rgba(255,255,255,.02)}
+.tbl tr.row-new td{background:rgba(37,99,235,.06);animation:row-hi .8s ease}
+.tbl tr.row-upd td{background:rgba(5,150,105,.05);animation:row-hi .8s ease}
+@keyframes row-hi{from{opacity:.5}to{opacity:1}}
+.tbl tr{cursor:pointer}
+.tbl-name{font-weight:600;color:var(--t0);font-size:12.5px}
+.tbl-mono{font-family:var(--mono);font-size:11px}
+.tbl-addr{color:var(--t2);font-size:11.5px}
+
+/* STATUS BADGES */
+.sbadge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:5px;
+  font-size:9.5px;font-weight:700;font-family:var(--mono);
+  letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;
+}
+.sbadge::before{content:'●';font-size:7px}
+.sbadge.nh{background:rgba(100,116,139,.15);color:#94a3b8}
+.sbadge.new{background:rgba(37,99,235,.15);color:#60a5fa}
+.sbadge.contact{background:rgba(217,119,6,.15);color:#fbbf24}
+.sbadge.appt{background:rgba(124,58,237,.15);color:#a78bfa}
+.sbadge.sold{background:rgba(5,150,105,.15);color:#34d399}
+.sbadge.no{background:rgba(220,38,38,.15);color:#f87171}
+
+/* INSTALL STATUS */
+.ibadge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:5px;font-size:9.5px;font-weight:700;font-family:var(--mono);letter-spacing:.3px;text-transform:uppercase}
+.ibadge.scheduled{background:rgba(37,99,235,.15);color:#60a5fa}
+.ibadge.completed{background:rgba(5,150,105,.15);color:#34d399}
+.ibadge.cancelled{background:rgba(220,38,38,.15);color:#f87171}
+.ibadge.overdue{background:rgba(217,119,6,.15);color:#fbbf24;animation:pulse 2s ease-in-out infinite}
+
+/* ─── FORM ELEMENTS ──────────────────────────────────────── */
+.fi{
+  width:100%;background:rgba(0,0,0,.25);border:1px solid var(--wire2);
+  border-radius:8px;color:var(--t0);padding:8px 11px;
+  font-size:12.5px;font-family:var(--font);outline:none;
+  transition:border-color .15s;
+}
+.fi:focus{border-color:rgba(37,99,235,.5);box-shadow:0 0 0 3px var(--blue-g)}
+.fi::placeholder{color:var(--t3)}
+.fs{
+  width:100%;background:var(--s3);border:1px solid var(--wire2);
+  border-radius:8px;color:var(--t0);padding:8px 11px;
+  font-size:12.5px;font-family:var(--font);outline:none;cursor:pointer;
+  transition:border-color .15s;
+}
+.fs:focus{border-color:rgba(37,99,235,.5)}
+.ft{
+  width:100%;background:rgba(0,0,0,.25);border:1px solid var(--wire2);
+  border-radius:8px;color:var(--t0);padding:9px 12px;
+  font-family:var(--font);font-size:12px;resize:vertical;
+  min-height:72px;outline:none;transition:border-color .15s;line-height:1.55;
+}
+.ft:focus{border-color:rgba(37,99,235,.5);box-shadow:0 0 0 3px var(--blue-g)}
+.fl{font-size:9.5px;font-family:var(--mono);letter-spacing:1px;
+  text-transform:uppercase;color:var(--t2);display:block;margin-bottom:4px}
+.fg{margin-bottom:12px}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fr3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+
+/* ─── MAP VIEW ───────────────────────────────────────────── */
+#gmap{width:100%;height:100%}
+.map-toolbar{
+  position:absolute;top:12px;left:12px;z-index:10;
+  display:flex;flex-direction:column;gap:8px;
+}
+.map-filters{
+  position:absolute;top:12px;right:12px;z-index:10;
+  display:flex;flex-direction:column;gap:6px;
+}
+.map-filter-btn{
+  display:flex;align-items:center;gap:7px;
+  padding:6px 12px;border-radius:8px;
+  background:rgba(9,16,31,.92);backdrop-filter:blur(8px);
+  border:1px solid var(--wire2);color:var(--t1);
+  font-size:10.5px;font-family:var(--mono);cursor:pointer;
+  transition:all .12s;white-space:nowrap;
+}
+.map-filter-btn.on{border-color:var(--blue-r);color:var(--t0);background:rgba(37,99,235,.15)}
+.map-filter-btn .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.map-stats{
+  position:absolute;bottom:32px;left:12px;z-index:10;
+  background:rgba(9,16,31,.92);backdrop-filter:blur(8px);
+  border:1px solid var(--wire2);border-radius:10px;
+  padding:10px 14px;display:flex;gap:20px;
+}
+.map-stat-val{font-family:var(--head);font-size:18px;color:var(--t0);line-height:1}
+.map-stat-lbl{font-size:9px;font-family:var(--mono);color:var(--t2);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+
+/* CSV DROP ZONE */
+.csv-zone{
+  border:2px dashed var(--wire2);border-radius:12px;
+  padding:32px 20px;text-align:center;
+  background:rgba(37,99,235,.03);
+  transition:all .2s;cursor:pointer;
+}
+.csv-zone:hover,.csv-zone.drag-over{
+  border-color:var(--blue-r);background:var(--blue-g);
+}
+.csv-zone-ico{font-size:36px;margin-bottom:12px}
+.csv-zone-title{font-family:var(--head);font-size:15px;color:var(--t0);margin-bottom:6px}
+.csv-zone-sub{font-size:11px;color:var(--t2)}
+
+/* ─── MODALS ─────────────────────────────────────────────── */
+.modal-bg{
+  position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.75);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;
+  padding:16px;
+}
+.modal-bg.open{display:flex;animation:fadein .15s ease}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--s2);border:1px solid var(--wire2);
+  border-radius:16px;width:520px;max-width:100%;max-height:90vh;
+  overflow-y:auto;box-shadow:0 32px 80px rgba(0,0,0,.8);
+}
+.modal-lg{width:680px}
+.modal-hd{
+  padding:18px 20px 16px;border-bottom:1px solid var(--wire);
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;background:var(--s2);z-index:10;
+}
+.modal-hd h3{font-family:var(--head);font-size:15px;color:var(--t0);letter-spacing:.3px}
+.modal-body{padding:20px}
+.modal-ft{
+  padding:16px 20px;border-top:1px solid var(--wire);
+  display:flex;justify-content:flex-end;gap:8px;
+  position:sticky;bottom:0;background:var(--s2);
+}
+.mx{
+  width:28px;height:28px;background:none;border:1px solid var(--wire2);
+  border-radius:7px;color:var(--t2);cursor:pointer;font-size:14px;
+  display:flex;align-items:center;justify-content:center;transition:all .15s;
+}
+.mx:hover{background:var(--ember-g);border-color:rgba(220,38,38,.3);color:var(--ember)}
+.modal-section{margin-bottom:20px;padding-bottom:20px;border-bottom:1px solid var(--wire)}
+.modal-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.modal-section-title{
+  font-size:9px;font-family:var(--mono);letter-spacing:2px;
+  text-transform:uppercase;color:var(--t2);margin-bottom:12px;
+}
+
+/* ─── DRAWER (LEAD DETAIL) ───────────────────────────────── */
+#drawer-overlay{
+  position:fixed;inset:0;z-index:400;background:rgba(0,0,0,.5);
+  display:none;
+}
+#drawer-overlay.open{display:block}
+#drawer{
+  position:fixed;right:-440px;top:0;bottom:0;width:420px;
+  background:var(--s2);border-left:1px solid var(--wire2);
+  z-index:401;overflow-y:auto;
+  transition:right .28s cubic-bezier(.4,0,.2,1);
+  box-shadow:-24px 0 80px rgba(0,0,0,.7);
+}
+#drawer.open{right:0}
+.drawer-hd{
+  padding:16px 18px 14px;border-bottom:1px solid var(--wire);
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;background:rgba(9,16,31,.96);backdrop-filter:blur(12px);z-index:10;
+}
+.drawer-hd h3{font-family:var(--head);font-size:14px;color:var(--t0);letter-spacing:.3px}
+.drawer-body{padding:16px}
+.dsect{margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--wire)}
+.dsect:last-child{border-bottom:none;margin-bottom:0}
+.dsect-title{font-size:8.5px;font-family:var(--mono);letter-spacing:2px;
+  text-transform:uppercase;color:var(--t2);margin-bottom:10px;
+  display:flex;align-items:center;justify-content:space-between}
+
+/* STATUS PILLS in drawer */
+.status-pills{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.spill{
+  display:flex;align-items:center;gap:6px;
+  padding:8px 10px;border-radius:8px;
+  font-size:10px;font-weight:700;font-family:var(--mono);
+  letter-spacing:.3px;text-transform:uppercase;
+  border:1px solid var(--sc,#64748b);color:var(--sc,#64748b);
+  background:transparent;cursor:pointer;transition:all .15s;
+  position:relative;overflow:hidden;
+}
+.spill::before{content:'';position:absolute;inset:0;background:var(--sb,transparent);opacity:0;transition:opacity .15s}
+.spill:hover::before,.spill.on::before{opacity:1}
+.spill:hover{transform:translateY(-1px)}
+.spill.on{box-shadow:0 0 0 1px var(--sc),0 0 14px rgba(0,0,0,.2)}
+.spill-dot{width:6px;height:6px;border-radius:50%;background:var(--sc);flex-shrink:0}
+.spill.on .spill-dot{box-shadow:0 0 7px var(--sc);animation:pulse 2s ease-in-out infinite}
+
+/* NOTE TAGS */
+.note-tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.ntag{
+  padding:3px 8px;border-radius:5px;font-size:9px;font-weight:600;
+  font-family:var(--mono);border:1px solid var(--wire2);background:transparent;
+  color:var(--t2);cursor:pointer;transition:all .12s;white-space:nowrap;
+}
+.ntag:hover{background:rgba(255,255,255,.05);color:var(--t0);border-color:var(--wire3)}
+
+/* TIMELINE */
+.tl{display:flex;flex-direction:column;gap:0;max-height:320px;overflow-y:auto}
+.tl-item{display:flex;gap:9px;padding:8px 0;position:relative}
+.tl-item::before{content:'';position:absolute;left:11px;top:26px;bottom:-8px;width:1px;background:var(--wire)}
+.tl-item:last-child::before{display:none}
+.tl-dot{width:22px;height:22px;border-radius:6px;border:1px solid;display:flex;align-items:center;justify-content:center;font-size:7px;flex-shrink:0}
+.tl-body{flex:1;min-width:0}
+.tl-act{font-size:11.5px;font-weight:600;color:var(--t0)}
+.tl-note{font-size:11px;color:var(--t1);margin-top:2px;line-height:1.5;word-break:break-word}
+.tl-when{font-size:9px;color:var(--t2);font-family:var(--mono);margin-top:2px}
+
+/* SOLD BANNER in drawer */
+.sold-banner{
+  background:linear-gradient(135deg,rgba(5,150,105,.12),rgba(5,150,105,.04));
+  border:1px solid rgba(5,150,105,.3);border-radius:10px;
+  padding:14px;margin-bottom:12px;
+}
+.sold-banner-title{font-family:var(--head);font-size:12px;color:#34d399;letter-spacing:.5px;margin-bottom:8px}
+.sold-banner-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sold-item-lbl{font-size:9px;font-family:var(--mono);color:var(--t2);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
+.sold-item-val{font-family:var(--head);font-size:15px;color:var(--t0)}
+
+/* ─── INSTALLS TABLE ─────────────────────────────────────── */
+.install-banner{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;
+}
+.install-kpi{
+  background:var(--s2);border:1px solid var(--wire);border-radius:10px;
+  padding:14px;border-top:2px solid var(--kc,var(--jade));
+}
+
+/* ─── LEADERBOARD ────────────────────────────────────────── */
+.lb-row{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 16px;border-bottom:1px solid var(--wire);
+  transition:background .1s;
+}
+.lb-row:hover{background:rgba(255,255,255,.02)}
+.lb-row.me{background:rgba(37,99,235,.05);border-left:2px solid var(--blue)}
+.lb-rank{font-family:var(--head);font-size:18px;color:var(--t2);width:30px;text-align:center;flex-shrink:0}
+.lb-av{
+  width:34px;height:34px;border-radius:8px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--head);font-size:12px;
+}
+.lb-info{flex:1;min-width:0}
+.lb-name{font-weight:700;font-size:13px;color:var(--t0)}
+.lb-role{font-size:9px;font-family:var(--mono);color:var(--t2);text-transform:uppercase;letter-spacing:.5px;margin-top:1px}
+.lb-stat{text-align:right;min-width:60px;flex-shrink:0}
+.lb-stat-val{font-family:var(--head);font-size:15px;color:var(--t0)}
+.lb-stat-lbl{font-size:8.5px;font-family:var(--mono);color:var(--t2);letter-spacing:.8px;text-transform:uppercase}
+.lb-bar-track{height:3px;background:var(--wire);border-radius:3px;margin-top:4px;overflow:hidden}
+.lb-bar-fill{height:100%;border-radius:3px;transition:width .6s ease}
+
+/* ─── DASHBOARD ──────────────────────────────────────────── */
+.feed-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--wire)}
+.feed-item:last-child{border-bottom:none}
+.feed-ico{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+.feed-body{flex:1;min-width:0}
+.feed-title{font-size:12px;font-weight:600;color:var(--t0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed-sub{font-size:10.5px;color:var(--t2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.feed-when{font-size:9px;font-family:var(--mono);color:var(--t3);margin-top:2px}
+.empty-state{text-align:center;padding:40px 20px}
+.empty-ico{font-size:36px;margin-bottom:12px;opacity:.5}
+.empty-title{font-family:var(--head);font-size:14px;color:var(--t1);margin-bottom:6px}
+.empty-sub{font-size:11px;color:var(--t2)}
+
+/* ─── PROGRESS BAR ───────────────────────────────────────── */
+.prog{height:4px;background:var(--wire);border-radius:4px;overflow:hidden;margin-top:8px}
+.prog-fill{height:100%;border-radius:4px;transition:width .6s ease}
+
+/* ─── TOASTS ─────────────────────────────────────────────── */
+#toasts{position:fixed;bottom:20px;right:20px;z-index:9000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{
+  display:flex;align-items:flex-start;gap:10px;
+  padding:12px 16px;border-radius:10px;
+  font-size:12px;color:var(--t0);max-width:320px;
+  pointer-events:all;cursor:default;
+  animation:slide-in .2s ease;
+  box-shadow:0 8px 24px rgba(0,0,0,.5);
+  backdrop-filter:blur(12px);
+}
+@keyframes slide-in{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
+.toast.ok{background:rgba(5,150,105,.15);border:1px solid rgba(5,150,105,.3)}
+.toast.info{background:rgba(37,99,235,.15);border:1px solid rgba(37,99,235,.3)}
+.toast.warn{background:rgba(217,119,6,.15);border:1px solid rgba(217,119,6,.3)}
+.toast.err{background:rgba(220,38,38,.15);border:1px solid rgba(220,38,38,.3)}
+
+/* ─── OUTAGE BANNER ──────────────────────────────────────── */
+#outage-bar{
+  position:fixed;top:0;left:0;right:0;z-index:8000;
+  padding:8px 16px;text-align:center;
+  font-size:11.5px;font-weight:700;font-family:var(--mono);
+  transform:translateY(-100%);transition:transform .3s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+#outage-bar.show{transform:translateY(0)}
+
+/* ─── PROGRESS MODAL (CSV geocoding) ─────────────────────── */
+#progress-modal{
+  position:fixed;inset:0;z-index:800;
+  background:rgba(0,0,0,.8);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;
+}
+#progress-modal.show{display:flex}
+.progress-card{
+  background:var(--s2);border:1px solid var(--wire2);border-radius:16px;
+  padding:32px;width:380px;text-align:center;
+}
+.progress-title{font-family:var(--head);font-size:16px;color:var(--t0);margin-bottom:6px}
+.progress-sub{font-size:11px;color:var(--t2);font-family:var(--mono);margin-bottom:20px}
+.progress-bar-track{height:6px;background:var(--wire);border-radius:6px;overflow:hidden}
+.progress-bar-fill{height:100%;background:linear-gradient(90deg,var(--blue),#60a5fa);border-radius:6px;transition:width .3s ease;width:0%}
+.progress-status{font-size:11px;font-family:var(--mono);color:var(--t2);margin-top:10px}
+
+/* ─── RESPONSIVE ─────────────────────────────────────────── */
+@media(max-width:900px){
+  :root{--nw:0px}
+  #nav{transform:translateX(-220px);--nw:220px}
+  #nav.mob-open{transform:translateX(0)}
+  #main{margin-left:0}
+  .kpi-grid-4,.kpi-grid-6{grid-template-columns:repeat(2,1fr)}
+  .g2,.g3,.g-7030,.g-6040{grid-template-columns:1fr}
+  .fr2,.fr3{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .kpi-grid-4{grid-template-columns:1fr 1fr}
+  .view-body{padding:12px}
+}
+
+/* MAP DARK STYLE (applied via JS) */
+</style>
+
+<body>
+<!-- ════════════════════════════════════════════════════════
+     AUTH SCREEN
+════════════════════════════════════════════════════════ -->
+<div id="auth">
+  <div class="auth-wrap">
+    <div class="auth-logo">
+      <div class="auth-logo-mark">🏠</div>
+      <span class="auth-app-name">COMPLETE HOME</span>
+      <div class="auth-tagline">FIELD OPERATIONS · CRM PLATFORM</div>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="atab on" id="tab-login-btn" onclick="switchTab('login')">Sign In</button>
+        <button class="atab" id="tab-reg-btn" onclick="switchTab('register')">Create Account</button>
+      </div>
+      <!-- LOGIN -->
+      <div id="tab-login">
+        <div class="auth-field"><label class="auth-label">Username</label><input class="auth-input" id="a-user" type="text" placeholder="your.name" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()"></div>
+        <div class="auth-field"><label class="auth-label">Password</label><input class="auth-input" id="a-pass" type="password" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+        <button class="auth-btn" onclick="doLogin()">Sign In →</button>
+        <div class="auth-err" id="login-err"></div>
+      </div>
+      <!-- REGISTER -->
+      <div id="tab-register" style="display:none">
+        <div class="auth-row2">
+          <div class="auth-field"><label class="auth-label">First Name</label><input class="auth-input" id="r-fn" placeholder="Jane"></div>
+          <div class="auth-field"><label class="auth-label">Last Name</label><input class="auth-input" id="r-ln" placeholder="Smith"></div>
+        </div>
+        <div class="auth-field"><label class="auth-label">Username</label><input class="auth-input" id="r-user" placeholder="jane.smith (no spaces)"></div>
+        <div class="auth-field"><label class="auth-label">Password</label><input class="auth-input" id="r-pass" type="password" placeholder="8+ characters"></div>
+        <div class="auth-field">
+          <label class="auth-label">Role</label>
+          <select class="auth-select" id="r-role" onchange="document.getElementById('inv-wrap').style.display=this.value==='rep'?'none':'block'">
+            <option value="rep">Sales Rep</option>
+            <option value="manager">Manager</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <div class="auth-field" id="inv-wrap" style="display:none">
+          <label class="auth-label">Invite Code (Manager/Admin)</label>
+          <input class="auth-input" id="r-invite" placeholder="Required for elevated roles">
+        </div>
+        <button class="auth-btn" onclick="doRegister()">Create Account →</button>
+        <div class="auth-err" id="reg-err"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     OUTAGE + PROGRESS BARS
+════════════════════════════════════════════════════════ -->
+<div id="outage-bar">
+  <span id="outage-ico">⚡</span>
+  <span id="outage-msg">Connectivity issue detected</span>
+  <button onclick="document.getElementById('outage-bar').classList.remove('show')" style="background:none;border:none;color:inherit;cursor:pointer;margin-left:8px;font-size:14px">✕</button>
+</div>
+<div id="progress-modal">
+  <div class="progress-card">
+    <div class="progress-title">📍 Geocoding Addresses</div>
+    <div class="progress-sub" id="prog-label">Processing CSV…</div>
+    <div class="progress-bar-track"><div class="progress-bar-fill" id="prog-bar"></div></div>
+    <div class="progress-status" id="prog-status">Starting…</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
+     APP SHELL
+════════════════════════════════════════════════════════ -->
+<div id="app">
+  <!-- SIDEBAR NAV -->
+  <nav id="nav">
+    <div class="nav-brand">
+      <div class="nav-brand-mark">🏠</div>
+      <div>
+        <div class="nav-brand-name">Complete Home</div>
+        <div class="nav-brand-sub">FIELD CRM v5</div>
+      </div>
+    </div>
+    <div class="nav-items">
+      <div class="nav-section-lbl">Operations</div>
+      <button class="ntab on" onclick="nav('dashboard',this)"><span class="ntab-ico">📊</span><span class="ntab-lbl">Dashboard</span></button>
+      <button class="ntab" onclick="nav('map',this)"><span class="ntab-ico">🗺</span><span class="ntab-lbl">Live Map</span></button>
+      <button class="ntab" onclick="nav('leads',this)"><span class="ntab-ico">📋</span><span class="ntab-lbl">Leads</span><span class="ntab-badge" id="nav-leads-ct">0</span></button>
+      <button class="ntab" onclick="nav('installs',this)"><span class="ntab-ico">⚡</span><span class="ntab-lbl">Installs</span><span class="ntab-badge" id="nav-inst-ct">0</span></button>
+      <div class="nav-section-lbl">Sales</div>
+      <button class="ntab" onclick="nav('leaderboard',this)"><span class="ntab-ico">🏆</span><span class="ntab-lbl">Leaderboard</span></button>
+      <button class="ntab" onclick="nav('appointments',this)"><span class="ntab-ico">📅</span><span class="ntab-lbl">Appointments</span></button>
+      <div class="nav-section-lbl">Management</div>
+      <button class="ntab" onclick="nav('import',this)"><span class="ntab-ico">📤</span><span class="ntab-lbl">Import CSV</span></button>
+      <button class="ntab" onclick="nav('team',this)"><span class="ntab-ico">👥</span><span class="ntab-lbl">Team</span></button>
+      <button class="ntab" onclick="nav('territories',this)"><span class="ntab-ico">🗾</span><span class="ntab-lbl">Territories</span></button>
+    </div>
+    <div class="nav-footer">
+      <div class="nav-conn">
+        <div class="conn-dot" id="conn-dot"></div>
+        <span id="conn-lbl" style="font-size:9.5px;font-family:var(--mono);color:var(--t2)">Connecting…</span>
+        <span id="sync-ts" style="font-size:9px;font-family:var(--mono);color:var(--t3);margin-left:auto"></span>
+      </div>
+      <div class="nav-user" onclick="showLogout()">
+        <div class="nav-av" id="nav-av">--</div>
+        <div>
+          <div class="nav-uname" id="nav-uname">Loading…</div>
+          <div class="nav-urole" id="nav-urole">Rep</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <div id="main">
+
+    <!-- ── DASHBOARD ── -->
+    <div id="v-dashboard" class="view on">
+      <div class="topbar">
+        <div><div class="topbar-title">Dashboard</div><div class="topbar-sub" id="dash-date"></div></div>
+        <div class="topbar-acts">
+          <button class="btn btn-ghost btn-sm" onclick="nav('import',document.querySelector('.ntab:nth-child(9)'))">📤 Import CSV</button>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-lead')">+ New Lead</button>
+        </div>
+      </div>
+      <div class="view-body">
+        <div class="kpi-grid kpi-grid-6" id="dash-kpis">
+          <div class="kpi kpi-blue"><div class="kpi-lbl">Total Leads</div><div class="kpi-val" id="k-leads">0</div><div class="kpi-sub">All pipeline</div></div>
+          <div class="kpi kpi-jade"><div class="kpi-lbl">Revenue</div><div class="kpi-val" id="k-rev">$0</div><div class="kpi-sub">Closed revenue</div></div>
+          <div class="kpi kpi-amber"><div class="kpi-lbl">Close Rate</div><div class="kpi-val" id="k-close">0%</div><div class="kpi-sub">Sold / Total leads</div></div>
+          <div class="kpi kpi-violet"><div class="kpi-lbl">Total Sales</div><div class="kpi-val" id="k-sales">0</div><div class="kpi-sub">Closed deals</div></div>
+          <div class="kpi kpi-gold"><div class="kpi-lbl">Avg. Deal</div><div class="kpi-val" id="k-avg">$0</div><div class="kpi-sub">Per closed sale</div></div>
+          <div class="kpi" style="--kc:#06b6d4"><div class="kpi-lbl">Installs</div><div class="kpi-val" id="k-inst">0</div><div class="kpi-sub">Scheduled/complete</div></div>
+        </div>
+        <div class="g-7030">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="card">
+              <div class="card-hd"><h3>Status Breakdown</h3><span class="card-hd-sub" id="status-total-sub"></span></div>
+              <div class="card-body" id="status-breakdown"></div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><h3>Recent Installs</h3><button class="btn btn-ghost btn-sm" onclick="nav('installs',null)">View All →</button></div>
+              <div id="dash-installs"></div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><h3>Top Performers</h3><button class="btn btn-ghost btn-sm" onclick="nav('leaderboard',null)">Full Board →</button></div>
+              <div id="dash-top-reps"></div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="card">
+              <div class="card-hd"><h3>Live Feed</h3><span class="card-hd-sub" id="feed-ct"></span></div>
+              <div style="max-height:280px;overflow-y:auto;padding:0 16px" id="dash-feed"></div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><h3>Upcoming Appointments</h3></div>
+              <div id="dash-appts" style="padding:0"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── MAP ── -->
+    <div id="v-map" class="view-full">
+      <div style="position:relative;flex:1;overflow:hidden">
+        <div id="gmap" style="width:100%;height:100%"></div>
+        <div class="map-toolbar">
+          <button class="btn btn-primary" onclick="setMapMode('pin')" id="btn-pin-mode">📍 Drop Pin</button>
+          <button class="btn btn-ghost" onclick="openModal('modal-lead')">+ Manual Lead</button>
+          <button class="btn btn-ghost" onclick="openModal('modal-csv')">📤 Upload CSV</button>
+        </div>
+        <div class="map-filters" id="map-filter-btns"></div>
+        <div class="map-stats" id="map-stats"></div>
+      </div>
+    </div>
+
+    <!-- ── LEADS ── -->
+    <div id="v-leads" class="view">
+      <div class="topbar">
+        <div><div class="topbar-title">Leads</div><div class="topbar-sub" id="leads-sub">All pipeline leads</div></div>
+        <div class="topbar-acts">
+          <input class="fi" style="width:200px" placeholder="🔍 Search leads…" id="leads-search" oninput="renderLeads()">
+          <select class="fs" style="width:140px" id="leads-filter" onchange="renderLeads()">
+            <option value="all">All Statuses</option>
+            <option value="nh">Not Home</option>
+            <option value="new">New Lead</option>
+            <option value="contact">Contacted</option>
+            <option value="appt">Appt Set</option>
+            <option value="sold">Sold</option>
+            <option value="no">Not Interested</option>
+          </select>
+          <button class="btn btn-primary btn-sm" onclick="openModal('modal-lead')">+ Add Lead</button>
+        </div>
+      </div>
+      <div class="view-body" style="padding:0">
+        <div class="tbl-wrap">
+          <table class="tbl" id="leads-tbl">
+            <thead>
+              <tr>
+                <th>#</th><th>Status</th><th>Name</th><th>Address</th>
+                <th>Phone</th><th>Rep</th><th>Last Note</th><th>Updated</th><th>Revenue</th>
+              </tr>
+            </thead>
+            <tbody id="leads-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── INSTALLS ── -->
+    <div id="v-installs" class="view">
+      <div class="topbar">
+        <div><div class="topbar-title">Installs</div><div class="topbar-sub" id="inst-sub">All scheduled and completed installs</div></div>
+        <div class="topbar-acts">
+          <input class="fi" style="width:180px" placeholder="🔍 Search installs…" id="inst-search" oninput="renderInstalls()">
+          <select class="fs" style="width:140px" id="inst-filter" onchange="renderInstalls()">
+            <option value="all">All</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="completed">Completed</option>
+            <option value="overdue">Overdue</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div class="view-body">
+        <div class="install-banner" id="inst-kpis"></div>
+        <div class="card">
+          <div class="tbl-wrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>#</th><th>Customer</th><th>Address</th><th>Product</th>
+                  <th>Revenue</th><th>Install Date</th><th>Status</th><th>Rep</th><th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="inst-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LEADERBOARD ── -->
+    <div id="v-leaderboard" class="view">
+      <div class="topbar">
+        <div><div class="topbar-title">Leaderboard</div><div class="topbar-sub">Real-time team performance · Updates live</div></div>
+        <div class="topbar-acts">
+          Sort by:
+          <select class="fs" style="width:130px" id="lb-sort" onchange="renderLeaderboard()">
+            <option value="revenue">Revenue</option>
+            <option value="sold">Sales Count</option>
+            <option value="closePct">Close Rate</option>
+            <option value="leads">Total Leads</option>
+          </select>
+        </div>
+      </div>
+      <div class="view-body">
+        <div class="kpi-grid kpi-grid-4" id="lb-kpis"></div>
+        <div class="card" id="lb-card">
+          <div id="lb-rows"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── APPOINTMENTS ── -->
+    <div id="v-appointments" class="view">
+      <div class="topbar">
+        <div><div class="topbar-title">Appointments</div><div class="topbar-sub" id="appt-sub"></div></div>
+        <div class="topbar-acts"><button class="btn btn-primary btn-sm" onclick="openModal('modal-appt')">+ New Appointment</button></div>
+      </div>
+      <div class="view-body">
+        <div class="g2">
+          <div class="card">
+            <div class="card-hd"><h3>Upcoming</h3></div>
+            <div id="appts-upcoming"></div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><h3>Past</h3></div>
+            <div id="appts-past"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── IMPORT CSV ── -->
+    <div id="v-import" class="view">
+      <div class="topbar">
+        <div><div class="topbar-title">Import CSV</div><div class="topbar-sub">Upload address lists — automatically geocoded and placed on map</div></div>
+      </div>
+      <div class="view-body">
+        <div class="g2" style="align-items:start">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="card">
+              <div class="card-hd"><h3>Upload CSV File</h3></div>
+              <div class="card-body">
+                <div class="csv-zone" id="csv-drop" onclick="document.getElementById('csv-file').click()" ondragover="csvDragOver(event)" ondragleave="csvDragLeave(event)" ondrop="csvDrop(event)">
+                  <div class="csv-zone-ico">📂</div>
+                  <div class="csv-zone-title">Drop CSV file here or click to browse</div>
+                  <div class="csv-zone-sub">Addresses geocoded via Google Maps API · Pins placed automatically</div>
+                </div>
+                <input type="file" id="csv-file" accept=".csv" style="display:none" onchange="handleCSVFile(this.files[0])">
+                <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center">
+                  <span class="card-hd-sub">Assign imported leads to:</span>
+                  <select class="fs" style="width:200px" id="csv-rep"></select>
+                </div>
+              </div>
+            </div>
+            <div class="card" id="csv-preview-card" style="display:none">
+              <div class="card-hd"><h3>Preview</h3><span class="card-hd-sub" id="csv-preview-sub"></span></div>
+              <div id="csv-preview" style="max-height:280px;overflow-y:auto"></div>
+              <div class="card-body" style="padding-top:0">
+                <button class="btn btn-primary btn-lg" style="width:100%;justify-content:center" onclick="startGeocoding()">📍 Geocode & Import All</button>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="card">
+              <div class="card-hd"><h3>Required CSV Columns</h3></div>
+              <div class="card-body">
+                <div style="display:flex;flex-direction:column;gap:8px">
+                  <div style="display:flex;justify-content:space-between;padding:8px;background:var(--s1);border-radius:6px;font-size:12px">
+                    <span style="font-family:var(--mono);color:var(--blue)">Address</span><span style="color:var(--t2)">Required</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;padding:8px;background:var(--s1);border-radius:6px;font-size:12px">
+                    <span style="font-family:var(--mono);color:var(--blue)">City</span><span style="color:var(--t2)">Required</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;padding:8px;background:var(--s1);border-radius:6px;font-size:12px">
+                    <span style="font-family:var(--mono);color:var(--jade)">First Name, Last Name</span><span style="color:var(--t2)">Optional</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;padding:8px;background:var(--s1);border-radius:6px;font-size:12px">
+                    <span style="font-family:var(--mono);color:var(--jade)">Phone, Email</span><span style="color:var(--t2)">Optional</span>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;padding:8px;background:var(--s1);border-radius:6px;font-size:12px">
+                    <span style="font-family:var(--mono);color:var(--jade)">State, ZIP</span><span style="color:var(--t2)">Optional</span>
+                  </div>
+                </div>
+                <button class="btn btn-ghost btn-sm" style="margin-top:12px;width:100%;justify-content:center" onclick="downloadTemplate()">⬇ Download Template CSV</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><h3>Import History</h3></div>
+              <div id="import-history" style="padding:12px 0">
+                <div class="empty-state"><div class="empty-ico">📁</div><div class="empty-sub">No imports yet</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── TEAM ── -->
+    <div id="v-team" class="view">
+      <div class="topbar">
+        <div><div class="topbar-title">Team</div><div class="topbar-sub" id="team-sub">Manage reps and roles</div></div>
+        <div class="topbar-acts"><button class="btn btn-primary btn-sm" onclick="openModal('modal-rep')">+ Add Rep</button></div>
+      </div>
+      <div class="view-body"><div id="team-grid" class="g3"></div></div>
+    </div>
+
+    <!-- ── TERRITORIES ── -->
+    <div id="v-territories" class="view">
+      <div class="topbar">
+        <div><div class="topbar-title">Territories</div><div class="topbar-sub">Geographic zones and assignments</div></div>
+        <div class="topbar-acts"><button class="btn btn-primary btn-sm" onclick="openModal('modal-area')">+ Add Territory</button></div>
+      </div>
+      <div class="view-body"><div id="territories-grid" class="g3"></div></div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ════════════════════════════════════════════════════════
+     MODALS
+════════════════════════════════════════════════════════ -->
+
+<!-- LEAD DETAIL DRAWER -->
+<div id="drawer-overlay" onclick="closeDrawer()"></div>
+<div id="drawer">
+  <div class="drawer-hd">
+    <h3 id="drawer-title">Lead Detail</h3>
+    <div style="display:flex;gap:6px">
+      <button class="btn btn-ember btn-sm" onclick="deleteActiveLead()">Delete</button>
+      <button class="mx" onclick="closeDrawer()">✕</button>
+    </div>
+  </div>
+  <div class="drawer-body" id="drawer-body"></div>
+</div>
+
+<!-- NEW LEAD MODAL -->
+<div class="modal-bg" id="modal-lead">
+  <div class="modal">
+    <div class="modal-hd"><h3>📍 New Lead</h3><button class="mx" onclick="closeModal('modal-lead')">✕</button></div>
+    <div class="modal-body">
+      <div class="fr2">
+        <div class="fg"><label class="fl">First Name</label><input class="fi" id="ml-fn" placeholder="Jane"></div>
+        <div class="fg"><label class="fl">Last Name</label><input class="fi" id="ml-ln" placeholder="Smith"></div>
+      </div>
+      <div class="fg"><label class="fl">Address</label><input class="fi" id="ml-addr" placeholder="123 Main St, City, CA 93901"></div>
+      <div class="fr2">
+        <div class="fg"><label class="fl">Phone</label><input class="fi" id="ml-ph" type="tel" placeholder="831-555-0100"></div>
+        <div class="fg"><label class="fl">Email</label><input class="fi" id="ml-em" type="email" placeholder="jane@email.com"></div>
+      </div>
+      <div class="fr2">
+        <div class="fg"><label class="fl">Status</label>
+          <select class="fs" id="ml-status">
+            <option value="new">New Lead</option><option value="contact">Contacted</option>
+            <option value="appt">Appt Set</option><option value="nh">Not Home</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Rep</label><select class="fs" id="ml-rep"></select></div>
+      </div>
+      <div class="fg"><label class="fl">Notes</label><textarea class="ft" id="ml-notes" placeholder="Initial notes…" rows="2"></textarea></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModal('modal-lead')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveManualLead()">Add Lead</button>
+    </div>
+  </div>
+</div>
+
+<!-- SALE / INSTALL MODAL (mark as sold) -->
+<div class="modal-bg" id="modal-sale">
+  <div class="modal modal-lg">
+    <div class="modal-hd"><h3>💰 Mark as Sold — Record Sale Details</h3><button class="mx" onclick="closeModal('modal-sale')">✕</button></div>
+    <div class="modal-body">
+      <div style="background:var(--jade-g);border:1px solid rgba(5,150,105,.25);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:12px;color:#34d399">
+        ✓ This will mark the lead as <strong>Sold</strong>, create an install record, and update all revenue metrics in real time.
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Product & Revenue</div>
+        <div class="fr2">
+          <div class="fg"><label class="fl">Product / Package</label>
+            <select class="fs" id="sale-product" onchange="updateSaleBase()">
+              <option value="Solar Basic 5kW">Solar Basic 5kW</option>
+              <option value="Solar Plus 8kW">Solar Plus 8kW</option>
+              <option value="Solar Premium 12kW">Solar Premium 12kW</option>
+              <option value="Battery Storage">Battery Storage</option>
+              <option value="HVAC System">HVAC System</option>
+              <option value="Security Basic">Security Basic</option>
+              <option value="Security Premium">Security Premium</option>
+              <option value="Internet Package A">Internet Package A</option>
+              <option value="Internet Package B">Internet Package B</option>
+              <option value="Custom Package">Custom Package</option>
+            </select>
+          </div>
+          <div class="fg"><label class="fl">Revenue ($)</label><input class="fi" id="sale-rev" type="number" placeholder="15000" min="0"></div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Install Schedule</div>
+        <div class="fr2">
+          <div class="fg"><label class="fl">Install Date</label><input class="fi" id="sale-date" type="date"></div>
+          <div class="fg"><label class="fl">Install Status</label>
+            <select class="fs" id="sale-inst-status">
+              <option value="scheduled">Scheduled</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Customer Confirmation</div>
+        <div class="fr2">
+          <div class="fg"><label class="fl">Customer Name</label><input class="fi" id="sale-cust-name" placeholder="Auto-filled from lead"></div>
+          <div class="fg"><label class="fl">Customer Phone</label><input class="fi" id="sale-cust-phone" type="tel"></div>
+        </div>
+        <div class="fg"><label class="fl">Address</label><input class="fi" id="sale-cust-addr" placeholder="Auto-filled from lead"></div>
+      </div>
+      <div class="fg"><label class="fl">Notes</label><textarea class="ft" id="sale-notes" placeholder="Install notes, access instructions, special requirements…" rows="2"></textarea></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModal('modal-sale')">Cancel</button>
+      <button class="btn btn-jade btn-lg" onclick="confirmSale()">✓ Confirm Sale & Schedule Install</button>
+    </div>
+  </div>
+</div>
+
+<!-- INSTALL EDIT MODAL -->
+<div class="modal-bg" id="modal-install">
+  <div class="modal">
+    <div class="modal-hd"><h3>⚡ Edit Install</h3><button class="mx" onclick="closeModal('modal-install')">✕</button></div>
+    <div class="modal-body">
+      <div class="fr2">
+        <div class="fg"><label class="fl">Install Date</label><input class="fi" id="inst-date" type="date"></div>
+        <div class="fg"><label class="fl">Status</label>
+          <select class="fs" id="inst-status">
+            <option value="scheduled">Scheduled</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg"><label class="fl">Product</label><input class="fi" id="inst-product" readonly style="opacity:.7"></div>
+      <div class="fg"><label class="fl">Revenue</label><input class="fi" id="inst-rev" type="number"></div>
+      <div class="fg"><label class="fl">Notes</label><textarea class="ft" id="inst-notes" rows="2"></textarea></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModal('modal-install')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveInstall()">Save Install</button>
+    </div>
+  </div>
+</div>
+
+<!-- CSV UPLOAD MODAL (quick access) -->
+<div class="modal-bg" id="modal-csv">
+  <div class="modal">
+    <div class="modal-hd"><h3>📤 Import CSV</h3><button class="mx" onclick="closeModal('modal-csv')">✕</button></div>
+    <div class="modal-body">
+      <div class="csv-zone" onclick="document.getElementById('csv-file2').click()" ondragover="csvDragOver(event)" ondragleave="csvDragLeave(event)" ondrop="csvDrop(event,true)">
+        <div class="csv-zone-ico">📂</div>
+        <div class="csv-zone-title">Select or drop CSV file</div>
+        <div class="csv-zone-sub">Addresses geocoded via Google Maps API</div>
+      </div>
+      <input type="file" id="csv-file2" accept=".csv" style="display:none" onchange="handleCSVFile(this.files[0]);closeModal('modal-csv')">
+      <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+        <label class="fl" style="white-space:nowrap;margin:0">Assign to:</label>
+        <select class="fs" id="csv-rep2"></select>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APPOINTMENT MODAL -->
+<div class="modal-bg" id="modal-appt">
+  <div class="modal">
+    <div class="modal-hd"><h3 id="appt-modal-title">📅 New Appointment</h3><button class="mx" onclick="closeModal('modal-appt')">✕</button></div>
+    <div class="modal-body">
+      <div class="fr2">
+        <div class="fg"><label class="fl">Customer</label><input class="fi" id="ac" placeholder="Full name"></div>
+        <div class="fg"><label class="fl">Phone</label><input class="fi" id="aph" type="tel"></div>
+      </div>
+      <div class="fg"><label class="fl">Address</label><input class="fi" id="aa" placeholder="Customer address"></div>
+      <div class="fr2">
+        <div class="fg"><label class="fl">Date</label><input class="fi" id="ad" type="date"></div>
+        <div class="fg"><label class="fl">Time</label><input class="fi" id="at2" type="time"></div>
+      </div>
+      <div class="fr2">
+        <div class="fg"><label class="fl">Type</label>
+          <select class="fs" id="aty">
+            <option value="demo">Product Demo</option><option value="followup">Follow-up</option>
+            <option value="close">Close / Sign</option><option value="install">Install Walkthrough</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Rep</label><select class="fs" id="ar"></select></div>
+      </div>
+      <div class="fg"><label class="fl">Notes</label><textarea class="ft" id="an" rows="2" placeholder="Appointment notes…"></textarea></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModal('modal-appt')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAppt()">Save Appointment</button>
+    </div>
+  </div>
+</div>
+
+<!-- REP MODAL -->
+<div class="modal-bg" id="modal-rep">
+  <div class="modal">
+    <div class="modal-hd"><h3>👤 Add Team Member</h3><button class="mx" onclick="closeModal('modal-rep')">✕</button></div>
+    <div class="modal-body">
+      <div class="fr2">
+        <div class="fg"><label class="fl">First Name</label><input class="fi" id="rf" placeholder="Jane"></div>
+        <div class="fg"><label class="fl">Last Name</label><input class="fi" id="rl" placeholder="Smith"></div>
+      </div>
+      <div class="fr2">
+        <div class="fg"><label class="fl">Role</label>
+          <select class="fs" id="rr"><option value="rep">Sales Rep</option><option value="manager">Manager</option></select>
+        </div>
+        <div class="fg"><label class="fl">Phone</label><input class="fi" id="rp2" type="tel"></div>
+      </div>
+      <div class="fg"><label class="fl">Territory</label><select class="fs" id="ra"></select></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModal('modal-rep')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveRep()">Add Rep</button>
+    </div>
+  </div>
+</div>
+
+<!-- TERRITORY MODAL -->
+<div class="modal-bg" id="modal-area">
+  <div class="modal">
+    <div class="modal-hd"><h3>🗾 Add Territory</h3><button class="mx" onclick="closeModal('modal-area')">✕</button></div>
+    <div class="modal-body">
+      <div class="fr2">
+        <div class="fg"><label class="fl">Name</label><input class="fi" id="zn" placeholder="North Salinas"></div>
+        <div class="fg"><label class="fl">ZIP Code</label><input class="fi" id="zz" placeholder="93901"></div>
+      </div>
+      <div class="fg"><label class="fl">Assigned Rep</label><select class="fs" id="zr"></select></div>
+      <div class="fg"><label class="fl">Notes</label><textarea class="ft" id="zo" placeholder="Territory notes…" rows="2"></textarea></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModal('modal-area')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveArea()">Create Territory</button>
+    </div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+
+
+
+
+
+
+<script>
+'use strict';
+
+/* ══════════════════════════════════════════════════════════════════
+   COMPLETE HOME CRM v5
+   Google Maps API + Gun.js P2P Sync + Custom Auth
+   Enterprise-grade field sales platform
+   ══════════════════════════════════════════════════════════════════ */
+
+// ─── CONSTANTS ────────────────────────────────────────────────────
+const MAPS_KEY     = 'AIzaSyA4p4p0jTEHn9uz29Jgw51f4-VXYyASEmE';
+const SYNC_NS      = 'completehome_v5';
+const SK           = 'ch_crm_v5';
+const ADMIN_CODE   = 'CH2025ADMIN';
+const GUN_RELAYS   = [
+  'https://gun-manhattan.herokuapp.com/gun',
+  'https://peer.wallie.io/gun',
+  'https://gun-us.herokuapp.com/gun',
+];
+
+const PRODUCTS = {
+  'Solar Basic 5kW':    12000,
+  'Solar Plus 8kW':     18000,
+  'Solar Premium 12kW': 28000,
+  'Battery Storage':    8000,
+  'HVAC System':        6000,
+  'Security Basic':     2000,
+  'Security Premium':   4000,
+  'Internet Package A': 1200,
+  'Internet Package B': 1800,
+  'Custom Package':     0,
+};
+
+const STATUS_CFG = {
+  nh:      {label:'Not Home',       color:'#64748b', bg:'rgba(100,116,139,.15)', icon:'🏠'},
+  new:     {label:'New Lead',       color:'#3b82f6', bg:'rgba(59,130,246,.15)',  icon:'⭐'},
+  contact: {label:'Contacted',      color:'#d97706', bg:'rgba(217,119,6,.15)',   icon:'📞'},
+  appt:    {label:'Appt Set',       color:'#7c3aed', bg:'rgba(124,58,237,.15)',  icon:'📅'},
+  sold:    {label:'Sold ✓',         color:'#059669', bg:'rgba(5,150,105,.15)',   icon:'💰'},
+  no:      {label:'Not Interested', color:'#dc2626', bg:'rgba(220,38,38,.15)',   icon:'✗'},
+};
+
+const DARK_MAP_STYLE = [
+  {elementType:'geometry',stylers:[{color:'#0c1526'}]},
+  {elementType:'labels.text.fill',stylers:[{color:'#5a7299'}]},
+  {elementType:'labels.text.stroke',stylers:[{color:'#060b18'}]},
+  {featureType:'road',elementType:'geometry',stylers:[{color:'#162035'}]},
+  {featureType:'road.arterial',elementType:'geometry',stylers:[{color:'#1e2d4a'}]},
+  {featureType:'road.highway',elementType:'geometry',stylers:[{color:'#243355'}]},
+  {featureType:'water',elementType:'geometry',stylers:[{color:'#06101e'}]},
+  {featureType:'poi',stylers:[{visibility:'off'}]},
+  {featureType:'transit',stylers:[{visibility:'off'}]},
+  {featureType:'administrative.land_parcel',stylers:[{visibility:'off'}]},
+  {featureType:'landscape.natural',elementType:'geometry',stylers:[{color:'#0a1420'}]},
+];
+
+// ─── DATA MODEL ───────────────────────────────────────────────────
+let DB = {
+  pins:     [],
+  installs: [],
+  appts:    [],
+  areas:    [],
+  reps:     [],
+  feed:     [],
+};
+let IDs = {pin:1, install:1, appt:1, area:1, rep:10};
+let importHistory = [];
+
+// ─── STATE ────────────────────────────────────────────────────────
+let currentUser  = null;
+let activePin    = null;
+let activeInstId = null;
+let mapMode      = 'view';    // 'view' | 'pin'
+let csvRows      = [];        // parsed CSV awaiting geocode
+let _csvRepId    = '';
+let _gun, _gApp, _syncReady = false;
+const _pinQ      = new Map();
+let _uiTmr, _metaTmr, _saleForPin = null;
+
+// ─── GOOGLE MAPS ─────────────────────────────────────────────────
+let gmap     = null;
+let gMarkers = {};
+let gInfoWin = null;
+
+window.initMap = function() {
+  gmap = new google.maps.Map(document.getElementById('gmap'), {
+    center:{lat:36.6002,lng:-121.8947},
+    zoom:13,
+    styles:DARK_MAP_STYLE,
+    disableDefaultUI:false,
+    zoomControl:true,
+    streetViewControl:false,
+    fullscreenControl:true,
+    mapTypeControl:false,
+  });
+  gInfoWin = new google.maps.InfoWindow();
+  gmap.addListener('click', e => {
+    if(mapMode === 'pin'){
+      dropPin(e.latLng.lat(), e.latLng.lng());
+      setMapMode('view');
+    }
+  });
+  DB.pins.forEach(p => placeGMapPin(p));
+  buildMapFilters();
+  updateMapStats();
+};
+
+function placeGMapPin(pin){
+  if(gMarkers[pin.id]){ gMarkers[pin.id].setMap(null); delete gMarkers[pin.id]; }
+  if(!gmap) return;
+  const cfg = STATUS_CFG[pin.status] || STATUS_CFG.nh;
+  const el  = buildPinEl(cfg.color, pin.status === 'sold', pin.revenue);
+  const m   = new google.maps.marker.AdvancedMarkerElement
+    ? new google.maps.marker.AdvancedMarkerElement({
+        position:{lat:+pin.lat, lng:+pin.lng},
+        map:gmap, title:pin.addr||'', content:el
+      })
+    : new google.maps.Marker({
+        position:{lat:+pin.lat, lng:+pin.lng},
+        map:gmap,
+        icon:{path:google.maps.SymbolPath.CIRCLE,fillColor:cfg.color,fillOpacity:1,strokeColor:'#fff',strokeWeight:1.5,scale:8}
+      });
+  const listener = () => {
+    openDrawer(pin.id);
+  };
+  if(m.addListener) m.addListener('click', listener);
+  else if(m.content) m.content.addEventListener('click', listener);
+  gMarkers[pin.id] = m;
+}
+
+function buildPinEl(color, isSold, revenue){
+  const d = document.createElement('div');
+  d.style.cssText = `position:relative;cursor:pointer`;
+  const pin = document.createElement('div');
+  pin.style.cssText = `
+    width:${isSold?30:22}px;height:${isSold?30:22}px;border-radius:50% 50% 50% 0;
+    background:${color};border:2px solid rgba(255,255,255,.8);
+    transform:rotate(-45deg);transition:transform .15s;
+    box-shadow:0 2px 8px rgba(0,0,0,.5),0 0 ${isSold?16:8}px ${color}88;
+  `;
+  pin.addEventListener('mouseenter', ()=>{ pin.style.transform='rotate(-45deg) scale(1.25)'; });
+  pin.addEventListener('mouseleave', ()=>{ pin.style.transform='rotate(-45deg) scale(1)'; });
+  d.appendChild(pin);
+  if(isSold && revenue){
+    const lbl = document.createElement('div');
+    lbl.style.cssText = `
+      position:absolute;top:-18px;left:50%;transform:translateX(-50%);
+      background:${color};color:#fff;padding:1px 5px;border-radius:4px;
+      font-size:8px;font-weight:700;white-space:nowrap;
+      font-family:'DM Mono',monospace;
+    `;
+    lbl.textContent = '$'+Number(revenue).toLocaleString();
+    d.appendChild(lbl);
+  }
+  return d;
+}
+
+function updatePinOnMap(pin){
+  placeGMapPin(pin);
+}
+
+function dropPin(lat, lng){
+  const id = IDs.pin++;
+  const pin = {
+    id, lat, lng, addr:`${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+    fname:'', lname:'', phone:'', email:'',
+    status:'new', rep:currentUser?.alias||'', areaId:'',
+    revenue:0, product:'', installDate:'', installId:null,
+    history:[{action:'Pin dropped on map', status:'new', note:'', ts:tsNow()}],
+    createdAt:tsNow(), updatedAt:tsNow(),
+  };
+  DB.pins.push(pin);
+  placeGMapPin(pin);
+  saveAll(pin.id);
+  addFeed('📍', 'Pin dropped', pin.addr);
+  openDrawer(pin.id);
+  updateMapStats();
+  toast('📍 Pin dropped — open drawer to add details', 'info');
+}
+
+let _mapFilterStatus = 'all';
+function buildMapFilters(){
+  const el = document.getElementById('map-filter-btns');
+  if(!el) return;
+  el.innerHTML = `
+    <div class="map-filter-btn ${_mapFilterStatus==='all'?'on':''}" onclick="setMapFilter('all')">
+      <div class="dot" style="background:#94a3b8"></div> All
+    </div>
+    ${Object.entries(STATUS_CFG).map(([k,v])=>`
+      <div class="map-filter-btn ${_mapFilterStatus===k?'on':''}" onclick="setMapFilter('${k}')">
+        <div class="dot" style="background:${v.color}"></div> ${v.label}
+      </div>`).join('')}`;
+}
+function setMapFilter(s){
+  _mapFilterStatus = s;
+  buildMapFilters();
+  Object.keys(gMarkers).forEach(id=>{
+    const pin = DB.pins.find(p=>p.id==id);
+    if(!pin) return;
+    const show = s==='all' || pin.status===s;
+    try{ gMarkers[id].map = show ? gmap : null; }
+    catch(e){ try{ gMarkers[id].setMap(show?gmap:null); }catch(e2){} }
+  });
+}
+function updateMapStats(){
+  const el=document.getElementById('map-stats'); if(!el) return;
+  const sold=DB.pins.filter(p=>p.status==='sold').length;
+  const rev=DB.pins.reduce((t,p)=>t+(+p.revenue||0),0);
+  el.innerHTML=`
+    <div><div class="map-stat-val">${DB.pins.length}</div><div class="map-stat-lbl">Total Pins</div></div>
+    <div><div class="map-stat-val" style="color:#34d399">${sold}</div><div class="map-stat-lbl">Sold</div></div>
+    <div><div class="map-stat-val" style="color:#60a5fa">$${(rev/1000).toFixed(0)}K</div><div class="map-stat-lbl">Revenue</div></div>`;
+}
+function setMapMode(m){
+  mapMode = m;
+  const btn=document.getElementById('btn-pin-mode');
+  if(btn){ btn.className = m==='pin'?'btn btn-jade':'btn btn-primary'; btn.textContent = m==='pin'?'🎯 Click map to place pin':'📍 Drop Pin'; }
+}
+
+// ─── CSV IMPORT ───────────────────────────────────────────────────
+function csvDragOver(e){ e.preventDefault(); document.querySelector('.csv-zone').classList.add('drag-over'); }
+function csvDragLeave(e){ document.querySelector('.csv-zone')?.classList.remove('drag-over'); }
+function csvDrop(e, fromModal=false){
+  e.preventDefault();
+  document.querySelector('.csv-zone')?.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if(file) handleCSVFile(file, fromModal);
+}
+
+function handleCSVFile(file, switchView=false){
+  if(!file) return;
+  Papa.parse(file, {
+    header:true, skipEmptyLines:true,
+    complete:({data, meta}) => {
+      csvRows = data;
+      _csvRepId = document.getElementById('csv-rep')?.value || document.getElementById('csv-rep2')?.value || currentUser?.alias || '';
+      showCSVPreview(data, meta.fields);
+      if(switchView) { closeModal('modal-csv'); nav('import', null); }
+      toast(`📋 ${data.length} rows loaded — review and import`, 'info');
+    },
+    error:e => toast('CSV parse error: '+e.message,'err')
+  });
+}
+
+function showCSVPreview(rows, fields){
+  const card = document.getElementById('csv-preview-card');
+  const sub  = document.getElementById('csv-preview-sub');
+  const prev = document.getElementById('csv-preview');
+  if(!card||!prev) return;
+  card.style.display='block';
+  sub.textContent = `${rows.length} rows · ${fields.join(', ')}`;
+  const sample = rows.slice(0,8);
+  prev.innerHTML = `<table class="tbl" style="font-size:11px">
+    <thead><tr>${fields.map(f=>`<th>${f}</th>`).join('')}</tr></thead>
+    <tbody>${sample.map(r=>`<tr>${fields.map(f=>`<td>${r[f]||''}</td>`).join('')}</tr>`).join('')}</tbody>
+  </table>`;
+}
+
+async function startGeocoding(){
+  if(!csvRows.length){ toast('No CSV loaded','warn'); return; }
+  _csvRepId = document.getElementById('csv-rep')?.value || currentUser?.alias || '';
+  const total = csvRows.length;
+  let done=0, ok=0;
+  showProgress(`Geocoding ${total} addresses…`);
+  const newIds = [];
+  for(const row of csvRows){
+    const addr = buildAddr(row);
+    if(!addr){ done++; continue; }
+    try{
+      const coords = await geocodeAddress(addr);
+      if(coords){
+        const id = IDs.pin++;
+        const pin = {
+          id, lat:coords.lat, lng:coords.lng,
+          addr, fname:row['First Name']||row['first_name']||row['FirstName']||'',
+          lname:row['Last Name']||row['last_name']||row['LastName']||'',
+          phone:row['Phone']||row['phone']||'',
+          email:row['Email']||row['email']||'',
+          status:'new', rep:_csvRepId, areaId:'',
+          revenue:0, product:'', installDate:'', installId:null,
+          history:[{action:'Imported from CSV', status:'new', note:addr, ts:tsNow()}],
+          createdAt:tsNow(), updatedAt:tsNow(),
+        };
+        DB.pins.push(pin);
+        placeGMapPin(pin);
+        _pushPin(pin);
+        newIds.push(id);
+        ok++;
+      }
+    }catch(e){ console.warn('Geocode fail:', addr); }
+    done++;
+    setProgress(Math.round(done/total*100), `${done}/${total} — ${ok} geocoded`);
+    if(done % 8 === 0) await sleep(220); // rate limit
+  }
+  _pushMeta();
+  saveAll();
+  updateMapStats();
+  renderAll();
+  hideProgress();
+  importHistory.unshift({date:tsNow(), file:csvRows.length+' rows', ok, total});
+  renderImportHistory();
+  csvRows = [];
+  document.getElementById('csv-preview-card').style.display='none';
+  toast(`✅ Imported ${ok}/${total} leads onto map`, 'ok');
+  nav('map', null);
+}
+
+function buildAddr(row){
+  const addr  = row['Address']||row['address']||row['Street Address']||row['street']||'';
+  const city  = row['City']||row['city']||'';
+  const state = row['State']||row['state']||'CA';
+  const zip   = row['ZIP']||row['Zip']||row['zip']||row['Postal Code']||'';
+  if(!addr && !city) return null;
+  return [addr, city, state, zip].filter(Boolean).join(', ');
+}
+
+async function geocodeAddress(addr){
+  const url = `https://maps.googleapis.com/maps/api/geocode/json?address=${encodeURIComponent(addr)}&key=${MAPS_KEY}`;
+  const res  = await fetch(url);
+  const json = await res.json();
+  if(json.status === 'OK' && json.results[0]){
+    return json.results[0].geometry.location;
+  }
+  return null;
+}
+
+function downloadTemplate(){
+  const csv = 'First Name,Last Name,Address,City,State,ZIP,Phone,Email\nJane,Smith,123 Oak St,Salinas,CA,93901,831-555-0100,jane@email.com\n';
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'completehome_import_template.csv';
+  a.click();
+}
+
+function renderImportHistory(){
+  const el = document.getElementById('import-history');
+  if(!el) return;
+  if(!importHistory.length){ el.innerHTML='<div class="empty-state"><div class="empty-ico">📁</div><div class="empty-sub">No imports yet</div></div>'; return; }
+  el.innerHTML = importHistory.slice(0,5).map(h=>`
+    <div class="feed-item" style="padding:8px 16px">
+      <div class="feed-ico" style="background:var(--blue-g);font-size:14px">📤</div>
+      <div class="feed-body">
+        <div class="feed-title">${h.ok} leads imported (${h.total} rows)</div>
+        <div class="feed-when">${ago(h.date)}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ─── DRAWER ───────────────────────────────────────────────────────
+function openDrawer(pinId){
+  activePin = pinId;
+  const pin = DB.pins.find(p=>p.id===pinId); if(!pin) return;
+  document.getElementById('drawer-overlay').classList.add('open');
+  document.getElementById('drawer').classList.add('open');
+  renderDrawer(pin);
+}
+function closeDrawer(){
+  document.getElementById('drawer-overlay').classList.remove('open');
+  document.getElementById('drawer').classList.remove('open');
+  activePin = null;
+}
+function renderDrawer(pin){
+  const name = [pin.fname, pin.lname].filter(Boolean).join(' ') || 'Unnamed Lead';
+  document.getElementById('drawer-title').textContent = `📍 ${name}`;
+  const isSold = pin.status === 'sold';
+  document.getElementById('drawer-body').innerHTML = `
+    ${isSold ? `
+    <div class="sold-banner">
+      <div class="sold-banner-title">💰 Sold — ${pin.product||'Product TBD'}</div>
+      <div class="sold-banner-grid">
+        <div><div class="sold-item-lbl">Revenue</div><div class="sold-item-val">$${Number(pin.revenue||0).toLocaleString()}</div></div>
+        <div><div class="sold-item-lbl">Install Date</div><div class="sold-item-val">${pin.installDate ? dateStr(pin.installDate) : '—'}</div></div>
+        <div><div class="sold-item-lbl">Product</div><div class="sold-item-val" style="font-size:12px">${pin.product||'—'}</div></div>
+        <div><div class="sold-item-lbl">Install Status</div><div class="sold-item-val" style="font-size:12px">${pin.installStatus||'Scheduled'}</div></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:8px;width:100%;justify-content:center" onclick="openInstallEdit(${pin.id})">Edit Install Details</button>
+    </div>` : ''}
+
+    <div class="dsect">
+      <div class="dsect-title">Lead Status <span style="color:var(--t3)">${ago(pin.updatedAt)}</span></div>
+      <div class="status-pills">
+        ${Object.entries(STATUS_CFG).map(([k,v])=>`
+          <button class="spill ${pin.status===k?'on':''}" style="--sc:${v.color};--sb:${v.bg}" onclick="setStatus('${k}')">
+            <span class="spill-dot"></span>${v.label}
+          </button>`).join('')}
+      </div>
+    </div>
+
+    <div class="dsect">
+      <div class="dsect-title">Add Note</div>
+      <div class="note-tags">
+        <button class="ntag" onclick="insertNote('Callback needed')">📞 Callback</button>
+        <button class="ntag" onclick="insertNote('Price objection')">💸 Price</button>
+        <button class="ntag" onclick="insertNote('Thinking it over')">🤔 Thinking</button>
+        <button class="ntag" onclick="insertNote('Left door hanger')">🗒 Hanger</button>
+        <button class="ntag" onclick="insertNote('No answer')">🔕 No answer</button>
+        <button class="ntag" onclick="insertNote('Interest confirmed')">✅ Interested</button>
+      </div>
+      <textarea class="ft" id="d-note" placeholder="Note, outcome, objection, follow-up…" rows="2" style="margin-bottom:7px"></textarea>
+      <button class="btn btn-ghost btn-sm" style="width:100%;justify-content:center" onclick="addNote()">💾 Save Note</button>
+    </div>
+
+    <div class="dsect">
+      <div class="dsect-title">Contact Info</div>
+      <div class="fr2" style="margin-bottom:8px">
+        <div class="fg"><label class="fl">First Name</label><input class="fi" id="d-fn" value="${esc(pin.fname)}" placeholder="First"></div>
+        <div class="fg"><label class="fl">Last Name</label><input class="fi" id="d-ln" value="${esc(pin.lname)}" placeholder="Last"></div>
+      </div>
+      <div class="fg" style="margin-bottom:8px"><label class="fl">Address</label><input class="fi" id="d-addr" value="${esc(pin.addr)}"></div>
+      <div class="fr2" style="margin-bottom:8px">
+        <div class="fg"><label class="fl">Phone</label><input class="fi" id="d-ph" type="tel" value="${esc(pin.phone)}"></div>
+        <div class="fg"><label class="fl">Email</label><input class="fi" id="d-em" type="email" value="${esc(pin.email||'')}"></div>
+      </div>
+      <div class="fr2" style="margin-bottom:10px">
+        <div class="fg"><label class="fl">Rep</label>
+          <select class="fs" id="d-rep"><option value="">—</option>${DB.reps.map(r=>`<option value="${r.alias||r.id}"${(r.alias||r.id)==pin.rep?' selected':''}>${esc(r.fname+' '+r.lname)}</option>`).join('')}</select>
+        </div>
+        <div class="fg"><label class="fl">Territory</label>
+          <select class="fs" id="d-area"><option value="">None</option>${DB.areas.map(a=>`<option value="${a.id}"${a.id==pin.areaId?' selected':''}>${esc(a.name)}</option>`).join('')}</select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" style="width:100%;justify-content:center" onclick="saveContact()">💾 Save Contact</button>
+    </div>
+
+    <div class="dsect" style="border-bottom:none">
+      <div class="dsect-title">Activity Timeline <span style="color:var(--t3)">${(pin.history||[]).length} events</span></div>
+      <div class="tl">${buildTimeline(pin)}</div>
+    </div>`;
+}
+
+function setStatus(s){
+  const pin = DB.pins.find(p=>p.id===activePin); if(!pin) return;
+  if(s === 'sold' && pin.status !== 'sold'){
+    openSaleModal(pin.id); return;
+  }
+  const old = pin.status;
+  pin.status = s; pin.updatedAt = tsNow();
+  if(!pin.history) pin.history=[];
+  pin.history.unshift({action:`Status → ${STATUS_CFG[s]?.label||s}`, status:s, note:'', ts:tsNow()});
+  updatePinOnMap(pin);
+  saveAll(pin.id);
+  renderDrawer(pin);
+  renderAll();
+  addFeed(STATUS_CFG[s]?.icon||'🔄', `${pin.fname||'Lead'} → ${STATUS_CFG[s]?.label}`, pin.addr||'');
+  toast(`Status updated: ${STATUS_CFG[s]?.label}`, 'ok');
+}
+
+function insertNote(t){
+  const ta=document.getElementById('d-note'); if(!ta)return;
+  ta.value=(ta.value.trim()?ta.value.trim()+' · ':'')+t; ta.focus();
+}
+
+function addNote(){
+  const pin=DB.pins.find(p=>p.id===activePin); if(!pin) return;
+  const n=(document.getElementById('d-note')?.value||'').trim();
+  if(!n){toast('Enter a note first','warn');return;}
+  if(!pin.history) pin.history=[];
+  pin.history.unshift({action:'Note added', status:pin.status, note:n, ts:tsNow()});
+  pin.updatedAt=tsNow();
+  document.getElementById('d-note').value='';
+  saveAll(pin.id);
+  renderDrawer(pin);
+  renderLeads();
+  addFeed('📝', `Note: ${pin.fname||'Lead'}`, n.slice(0,40));
+  toast('Note saved', 'ok');
+}
+
+function saveContact(){
+  const pin=DB.pins.find(p=>p.id===activePin); if(!pin)return;
+  pin.fname=(document.getElementById('d-fn')?.value||'').trim();
+  pin.lname=(document.getElementById('d-ln')?.value||'').trim();
+  const na=(document.getElementById('d-addr')?.value||'').trim();
+  if(na) pin.addr=na;
+  pin.phone=(document.getElementById('d-ph')?.value||'').trim();
+  pin.email=(document.getElementById('d-em')?.value||'').trim();
+  pin.rep=document.getElementById('d-rep')?.value||'';
+  pin.areaId=document.getElementById('d-area')?.value||'';
+  pin.updatedAt=tsNow();
+  if(!pin.history)pin.history=[];
+  pin.history.unshift({action:'Contact info updated',status:pin.status,note:'',ts:tsNow()});
+  const name=[pin.fname,pin.lname].filter(Boolean).join(' ')||'Unnamed Lead';
+  document.getElementById('drawer-title').textContent=`📍 ${name}`;
+  saveAll(pin.id);
+  renderLeads();
+  updatePinOnMap(pin);
+  toast('Contact saved', 'ok');
+}
+
+function deleteActiveLead(){
+  const pin=DB.pins.find(p=>p.id===activePin); if(!pin)return;
+  if(!confirm(`Delete lead for ${pin.fname||pin.addr.slice(0,20)}?`))return;
+  if(gMarkers[pin.id]){try{gMarkers[pin.id].map=null;}catch(e){try{gMarkers[pin.id].setMap(null);}catch(e2){}} delete gMarkers[pin.id];}
+  DB.pins=DB.pins.filter(p=>p.id!==activePin);
+  if(pin.installId) DB.installs=DB.installs.filter(i=>i.id!==pin.installId);
+  closeDrawer(); saveAll(); renderAll(); updateMapStats();
+  toast('Lead deleted','info');
+}
+
+function buildTimeline(pin){
+  if(!pin.history||!pin.history.length) return '<div style="font-size:11px;color:var(--t3);padding:6px 0">No activity yet.</div>';
+  return pin.history.map(h=>{
+    const c=STATUS_CFG[h.status]?.color||'#64748b';
+    return `<div class="tl-item">
+      <div class="tl-dot" style="background:${c}22;color:${c};border-color:${c}55">●</div>
+      <div class="tl-body">
+        <div class="tl-act">${esc(h.action||'')}</div>
+        ${h.note?`<div class="tl-note">${esc(h.note)}</div>`:''}
+        <div class="tl-when">${ago(h.ts)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── SALE & INSTALL SYSTEM ────────────────────────────────────────
+function openSaleModal(pinId){
+  _saleForPin = pinId;
+  const pin = DB.pins.find(p=>p.id===pinId); if(!pin) return;
+  // Pre-fill customer info
+  document.getElementById('sale-cust-name').value  = [pin.fname,pin.lname].filter(Boolean).join(' ');
+  document.getElementById('sale-cust-phone').value = pin.phone||'';
+  document.getElementById('sale-cust-addr').value  = pin.addr||'';
+  // Default install date to 2 weeks out
+  const d = new Date(); d.setDate(d.getDate()+14);
+  document.getElementById('sale-date').value = d.toISOString().split('T')[0];
+  document.getElementById('sale-notes').value = '';
+  updateSaleBase();
+  openModal('modal-sale');
+}
+
+function updateSaleBase(){
+  const prod = document.getElementById('sale-product')?.value||'';
+  const base = PRODUCTS[prod] || 0;
+  const revEl = document.getElementById('sale-rev');
+  if(revEl && (!revEl.value || revEl.dataset.autoFilled==='1')){
+    revEl.value = base || '';
+    revEl.dataset.autoFilled = '1';
+  }
+}
+
+function confirmSale(){
+  const pin = DB.pins.find(p=>p.id===_saleForPin); if(!pin) return;
+  const product    = document.getElementById('sale-product').value;
+  const revenue    = +document.getElementById('sale-rev').value || 0;
+  const instDate   = document.getElementById('sale-date').value;
+  const instStatus = document.getElementById('sale-inst-status').value;
+  const notes      = document.getElementById('sale-notes').value.trim();
+  const custName   = document.getElementById('sale-cust-name').value.trim();
+  const custAddr   = document.getElementById('sale-cust-addr').value.trim()||pin.addr;
+  const custPhone  = document.getElementById('sale-cust-phone').value.trim()||pin.phone;
+
+  if(!revenue){ toast('Enter a revenue amount', 'warn'); return; }
+  if(!instDate){ toast('Select an install date', 'warn'); return; }
+
+  // Update the pin
+  pin.status      = 'sold';
+  pin.revenue     = revenue;
+  pin.product     = product;
+  pin.installDate = instDate;
+  pin.installStatus = instStatus;
+  pin.updatedAt   = tsNow();
+  if(!pin.history) pin.history=[];
+  pin.history.unshift({
+    action:`Sold — ${product} · $${revenue.toLocaleString()}`,
+    status:'sold', note:notes||`Install: ${dateStr(instDate)}`, ts:tsNow()
+  });
+
+  // Create install record
+  const installId = IDs.install++;
+  const install = {
+    id:         installId,
+    pinId:      pin.id,
+    custName:   custName || [pin.fname,pin.lname].filter(Boolean).join(' ') || 'Customer',
+    custPhone:  custPhone,
+    addr:       custAddr,
+    product:    product,
+    revenue:    revenue,
+    installDate: instDate,
+    status:     instStatus,
+    rep:        pin.rep || currentUser?.alias || '',
+    notes:      notes,
+    soldAt:     tsNow(),
+    createdAt:  tsNow(),
+    updatedAt:  tsNow(),
+  };
+  DB.installs.push(install);
+  pin.installId = installId;
+
+  // Sync, render, close
+  updatePinOnMap(pin);
+  saveAll(pin.id);
+  renderAll();
+  updateMapStats();
+  closeModal('modal-sale');
+  if(activePin === pin.id) renderDrawer(pin);
+  addFeed('💰', `SOLD — ${product}`, `$${revenue.toLocaleString()} · ${custName}`);
+  toast(`💰 Sale recorded! $${revenue.toLocaleString()} — install ${dateStr(instDate)}`, 'ok');
+}
+
+function openInstallEdit(pinId){
+  const pin  = DB.pins.find(p=>p.id===pinId); if(!pin) return;
+  const inst = DB.installs.find(i=>i.id===pin.installId);
+  activeInstId = inst?.id || null;
+  document.getElementById('inst-date').value    = inst?.installDate || pin.installDate || '';
+  document.getElementById('inst-status').value  = inst?.status || pin.installStatus || 'scheduled';
+  document.getElementById('inst-product').value = inst?.product || pin.product || '';
+  document.getElementById('inst-rev').value     = inst?.revenue || pin.revenue || '';
+  document.getElementById('inst-notes').value   = inst?.notes || '';
+  openModal('modal-install');
+}
+
+function saveInstall(){
+  const inst = DB.installs.find(i=>i.id===activeInstId);
+  if(!inst){ toast('Install not found','err'); return; }
+  inst.installDate = document.getElementById('inst-date').value;
+  inst.status      = document.getElementById('inst-status').value;
+  inst.revenue     = +document.getElementById('inst-rev').value || inst.revenue;
+  inst.notes       = document.getElementById('inst-notes').value.trim();
+  inst.updatedAt   = tsNow();
+  // Sync back to pin
+  const pin = DB.pins.find(p=>p.id===inst.pinId);
+  if(pin){
+    pin.installDate   = inst.installDate;
+    pin.installStatus = inst.status;
+    pin.revenue       = inst.revenue;
+    pin.updatedAt     = tsNow();
+    updatePinOnMap(pin);
+    if(activePin===pin.id) renderDrawer(pin);
+  }
+  saveAll();
+  renderAll();
+  closeModal('modal-install');
+  toast('Install updated', 'ok');
+}
+
+// ─── RENDER: INSTALLS VIEW ────────────────────────────────────────
+function renderInstalls(){
+  const q   = (document.getElementById('inst-search')?.value||'').toLowerCase();
+  const flt = document.getElementById('inst-filter')?.value||'all';
+  const now = new Date();
+
+  let list = [...DB.installs];
+  // Add overdue logic
+  list = list.map(i=>({
+    ...i,
+    _status: i.status==='completed'||i.status==='cancelled' ? i.status :
+             (i.installDate && new Date(i.installDate) < now ? 'overdue' : 'scheduled')
+  }));
+  if(flt!=='all') list=list.filter(i=>i._status===flt);
+  if(q) list=list.filter(i=>(i.custName||'').toLowerCase().includes(q)||(i.addr||'').toLowerCase().includes(q)||(i.product||'').toLowerCase().includes(q));
+  list.sort((a,b)=>new Date(a.installDate||'9999')-new Date(b.installDate||'9999'));
+
+  // KPI tiles
+  const sched   = DB.installs.filter(i=>i.status==='scheduled').length;
+  const done    = DB.installs.filter(i=>i.status==='completed').length;
+  const overdue = DB.installs.filter(i=>i.status!=='completed'&&i.status!=='cancelled'&&i.installDate&&new Date(i.installDate)<now).length;
+  const totalRev= DB.installs.reduce((t,i)=>t+(+i.revenue||0),0);
+  document.getElementById('inst-kpis').innerHTML = `
+    <div class="install-kpi" style="--kc:#3b82f6"><div class="kpi-lbl">Scheduled</div><div class="kpi-val" style="font-family:var(--head);font-size:24px">${sched}</div></div>
+    <div class="install-kpi" style="--kc:#059669"><div class="kpi-lbl">Completed</div><div class="kpi-val" style="font-family:var(--head);font-size:24px">${done}</div></div>
+    <div class="install-kpi" style="--kc:#d97706"><div class="kpi-lbl">Overdue</div><div class="kpi-val" style="font-family:var(--head);font-size:24px;color:${overdue>0?'#fbbf24':'inherit'}">${overdue}</div></div>
+    <div class="install-kpi" style="--kc:#059669"><div class="kpi-lbl">Install Revenue</div><div class="kpi-val" style="font-family:var(--head);font-size:24px">$${(totalRev/1000).toFixed(0)}K</div></div>`;
+
+  document.getElementById('inst-sub').textContent = `${list.length} installs · $${(totalRev/1000).toFixed(0)}K revenue`;
+  document.getElementById('nav-inst-ct').textContent = DB.installs.length;
+
+  document.getElementById('inst-tbody').innerHTML = list.length ? list.map((i,idx)=>{
+    const statusCls = i._status;
+    return `<tr onclick="openInstallById(${i.id})">
+      <td class="tbl-mono">${idx+1}</td>
+      <td><div class="tbl-name">${esc(i.custName||'—')}</div><div class="tbl-mono" style="font-size:10px;color:var(--t2)">${esc(i.custPhone||'')}</div></td>
+      <td class="tbl-addr" style="max-width:180px">${esc(i.addr||'—')}</td>
+      <td style="font-size:12px;color:var(--t1)">${esc(i.product||'—')}</td>
+      <td class="tbl-mono" style="color:#34d399;font-weight:700">$${Number(i.revenue||0).toLocaleString()}</td>
+      <td class="tbl-mono">${i.installDate?dateStr(i.installDate):'—'}</td>
+      <td><span class="ibadge ${statusCls}">${statusCls.charAt(0).toUpperCase()+statusCls.slice(1)}</span></td>
+      <td style="font-size:11.5px;color:var(--t1)">${esc(repName(i.rep))}</td>
+      <td><button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();openInstallById(${i.id})">Edit</button></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="9"><div class="empty-state"><div class="empty-ico">⚡</div><div class="empty-title">No installs yet</div><div class="empty-sub">Mark leads as sold to create install records.</div></div></td></tr>`;
+}
+
+function openInstallById(id){
+  activeInstId = id;
+  const inst = DB.installs.find(i=>i.id===id); if(!inst) return;
+  document.getElementById('inst-date').value    = inst.installDate||'';
+  document.getElementById('inst-status').value  = inst.status||'scheduled';
+  document.getElementById('inst-product').value = inst.product||'';
+  document.getElementById('inst-rev').value     = inst.revenue||'';
+  document.getElementById('inst-notes').value   = inst.notes||'';
+  openModal('modal-install');
+}
+
+// ─── RENDER: LEADS TABLE ──────────────────────────────────────────
+function renderLeads(){
+  const q   = (document.getElementById('leads-search')?.value||'').toLowerCase();
+  const flt = document.getElementById('leads-filter')?.value||'all';
+  let pins  = [...DB.pins];
+  if(flt!=='all') pins=pins.filter(p=>p.status===flt);
+  if(q) pins=pins.filter(p=>{
+    const nm=((p.fname||'')+' '+(p.lname||'')).toLowerCase();
+    return nm.includes(q)||(p.addr||'').toLowerCase().includes(q)||(p.phone||'').includes(q);
+  });
+  // Reps only see their own leads
+  if(currentUser?.role==='rep') pins=pins.filter(p=>p.rep===currentUser.alias);
+  pins.sort((a,b)=>new Date(b.updatedAt||0)-new Date(a.updatedAt||0));
+
+  document.getElementById('leads-sub').textContent = `${pins.length.toLocaleString()} leads · Click row to view`;
+  document.getElementById('nav-leads-ct').textContent = DB.pins.length;
+
+  document.getElementById('leads-tbody').innerHTML = pins.length ? pins.map((p,i)=>{
+    const sc = STATUS_CFG[p.status]||STATUS_CFG.nh;
+    const nm = [p.fname,p.lname].filter(Boolean).join(' ')||'—';
+    const latestNote = (p.history||[]).find(h=>h.note)?.note||'';
+    return `<tr onclick="openDrawer(${p.id})">
+      <td class="tbl-mono" style="color:var(--t3)">${i+1}</td>
+      <td><span class="sbadge ${p.status||'nh'}">${sc.label}</span></td>
+      <td><div class="tbl-name">${esc(nm)}</div></td>
+      <td class="tbl-addr">${esc(p.addr||'—')}</td>
+      <td class="tbl-mono">${esc(p.phone||'—')}</td>
+      <td style="font-size:11.5px;color:var(--t1)">${esc(repName(p.rep))}</td>
+      <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;color:var(--t2)">${esc(latestNote)}</td>
+      <td class="tbl-mono" style="color:var(--t3);font-size:10.5px">${ago(p.updatedAt)}</td>
+      <td class="tbl-mono" style="color:#34d399;font-weight:700">${p.revenue?'$'+Number(p.revenue).toLocaleString():''}</td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="9"><div class="empty-state"><div class="empty-ico">📋</div><div class="empty-title">No leads match</div></div></td></tr>`;
+}
+
+// ─── RENDER: DASHBOARD ────────────────────────────────────────────
+function renderDash(){
+  const pins   = DB.pins;
+  const sold   = pins.filter(p=>p.status==='sold');
+  const rev    = sold.reduce((t,p)=>t+(+p.revenue||0),0);
+  const close  = pins.length>0 ? (sold.length/pins.length*100).toFixed(1)+'%' : '0%';
+  const avg    = sold.length>0 ? Math.round(rev/sold.length) : 0;
+  setKpi('k-leads', pins.length.toLocaleString());
+  setKpi('k-rev',   '$'+rev.toLocaleString());
+  setKpi('k-close', close);
+  setKpi('k-sales', sold.length.toLocaleString());
+  setKpi('k-avg',   '$'+avg.toLocaleString());
+  setKpi('k-inst',  DB.installs.length.toLocaleString());
+
+  // Status breakdown chips
+  const counts = {};
+  Object.keys(STATUS_CFG).forEach(k=>counts[k]=0);
+  pins.forEach(p=>{ if(counts[p.status]!==undefined)counts[p.status]++; });
+  document.getElementById('status-total-sub').textContent = `${pins.length} total`;
+  document.getElementById('status-breakdown').innerHTML = Object.entries(STATUS_CFG).map(([k,v])=>{
+    const pct = pins.length>0?Math.round(counts[k]/pins.length*100):0;
+    return `<div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:11.5px">
+        <span style="color:${v.color};font-weight:600">${v.label}</span>
+        <span style="font-family:var(--mono);color:var(--t2)">${counts[k]} · ${pct}%</span>
+      </div>
+      <div class="prog"><div class="prog-fill" style="width:${pct}%;background:${v.color}"></div></div>
+    </div>`;
+  }).join('');
+
+  // Recent installs
+  const recent=[...DB.installs].sort((a,b)=>new Date(b.soldAt||b.createdAt)-new Date(a.soldAt||a.createdAt)).slice(0,4);
+  document.getElementById('dash-installs').innerHTML = recent.length ? recent.map(i=>`
+    <div class="feed-item" style="padding:9px 16px;cursor:pointer" onclick="openInstallById(${i.id})">
+      <div class="feed-ico" style="background:var(--jade-g)">⚡</div>
+      <div class="feed-body">
+        <div class="feed-title">${esc(i.custName||'—')} · <span style="color:#34d399">$${Number(i.revenue||0).toLocaleString()}</span></div>
+        <div class="feed-sub">${esc(i.product||'—')} · ${i.installDate?dateStr(i.installDate):'No date set'}</div>
+        <div class="feed-when">${esc(repName(i.rep))} · <span class="ibadge ${i.status||'scheduled'}" style="font-size:8px">${i.status||'Scheduled'}</span></div>
+      </div>
+    </div>`).join('') : '<div class="empty-state"><div class="empty-ico">⚡</div><div class="empty-sub">No installs yet — mark leads as sold</div></div>';
+
+  // Top reps (top 3)
+  const stats=DB.reps.map(r=>{
+    const rSold=DB.pins.filter(p=>p.rep===(r.alias||r.id)&&p.status==='sold');
+    const rRev=rSold.reduce((t,p)=>t+(+p.revenue||0),0);
+    return{r,sold:rSold.length,rev:rRev,leads:DB.pins.filter(p=>p.rep===(r.alias||r.id)).length};
+  }).sort((a,b)=>b.rev-a.rev).slice(0,3);
+  document.getElementById('dash-top-reps').innerHTML = stats.length ? stats.map(({r,sold,rev,leads},i)=>{
+    const medal=['🥇','🥈','🥉'][i];
+    const col=r.color||'#3b82f6';
+    return `<div class="lb-row" style="padding:10px 16px">
+      <div class="lb-rank">${medal}</div>
+      <div class="lb-av" style="background:${col}18;color:${col};border:1px solid ${col}33">${inits(r)}</div>
+      <div class="lb-info"><div class="lb-name">${esc(r.fname||'')} ${esc(r.lname||'')}</div><div class="lb-role">${leads} leads · ${sold} sold</div></div>
+      <div class="lb-stat"><div class="lb-stat-val" style="color:#34d399">$${(rev/1000).toFixed(0)}K</div><div class="lb-stat-lbl">Revenue</div></div>
+    </div>`;
+  }).join('') : '<div class="empty-state" style="padding:20px"><div class="empty-sub">No reps added yet</div></div>';
+
+  // Live feed
+  const feedEl=document.getElementById('dash-feed');
+  if(feedEl){
+    const items=DB.feed.slice(0,15);
+    feedEl.innerHTML=items.length?items.map(f=>`
+      <div class="feed-item">
+        <div class="feed-ico" style="background:var(--s3)">${f.ico||'📍'}</div>
+        <div class="feed-body">
+          <div class="feed-title">${esc(f.title||'')}</div>
+          <div class="feed-sub">${esc(f.sub||'')}</div>
+          <div class="feed-when">${ago(f.ts)}</div>
+        </div>
+      </div>`).join('') :
+      '<div class="empty-state" style="padding:24px"><div class="empty-ico">📡</div><div class="empty-sub">Activity appears here in real time</div></div>';
+    document.getElementById('feed-ct').textContent=items.length+' events';
+  }
+
+  // Upcoming appts
+  const now=new Date();
+  const up=[...DB.appts].filter(a=>{try{return new Date(a.date+'T'+(a.time||'00:00'))>=now;}catch(e){return false;}})
+    .sort((a,b)=>new Date(a.date+'T'+(a.time||'00:00'))-new Date(b.date+'T'+(b.time||'00:00'))).slice(0,4);
+  document.getElementById('dash-appts').innerHTML=up.length?up.map(a=>`
+    <div class="feed-item" style="padding:9px 16px">
+      <div class="feed-ico" style="background:var(--violet-g)">📅</div>
+      <div class="feed-body">
+        <div class="feed-title">${esc(a.cust||'—')}</div>
+        <div class="feed-sub">${timeStr(a.time)} · ${dateStr(a.date)} · ${esc(repName(a.rep))}</div>
+      </div>
+    </div>`).join('') :
+    '<div class="empty-state" style="padding:20px"><div class="empty-sub">No upcoming appointments</div></div>';
+}
+
+function setKpi(id,val){
+  const el=document.getElementById(id); if(!el||el.textContent===val)return;
+  el.textContent=val;
+  const c=el.closest('.kpi');
+  if(c){c.classList.remove('kpi-flash');void c.offsetWidth;c.classList.add('kpi-flash');}
+}
+
+// ─── RENDER: LEADERBOARD ─────────────────────────────────────────
+function renderLeaderboard(){
+  const sortKey = document.getElementById('lb-sort')?.value||'revenue';
+  const stats = DB.reps.map(r=>{
+    const rid = r.alias||r.id;
+    const myPins = DB.pins.filter(p=>p.rep===rid);
+    const mySold = myPins.filter(p=>p.status==='sold');
+    const revenue= mySold.reduce((t,p)=>t+(+p.revenue||0),0);
+    const leads  = myPins.length;
+    const sold   = mySold.length;
+    const appts  = DB.appts.filter(a=>a.rep===rid).length;
+    const insts  = DB.installs.filter(i=>i.rep===rid).length;
+    const closePct = leads>0?(sold/leads*100):0;
+    const avg    = sold>0?Math.round(revenue/sold):0;
+    return{r,revenue,leads,sold,appts,insts,closePct,avg};
+  });
+  stats.sort((a,b)=>b[sortKey]-a[sortKey]);
+
+  // Team KPIs
+  const totRev  = stats.reduce((t,s)=>t+s.revenue,0);
+  const totSold = stats.reduce((t,s)=>t+s.sold,0);
+  const totLeads= stats.reduce((t,s)=>t+s.leads,0);
+  const teamRate= totLeads>0?(totSold/totLeads*100).toFixed(1):0;
+  document.getElementById('lb-kpis').innerHTML=`
+    <div class="kpi kpi-jade"><div class="kpi-lbl">Team Revenue</div><div class="kpi-val">$${(totRev/1000).toFixed(0)}K</div></div>
+    <div class="kpi kpi-violet"><div class="kpi-lbl">Total Sales</div><div class="kpi-val">${totSold}</div></div>
+    <div class="kpi kpi-blue"><div class="kpi-lbl">Team Leads</div><div class="kpi-val">${totLeads}</div></div>
+    <div class="kpi kpi-amber"><div class="kpi-lbl">Team Close Rate</div><div class="kpi-val">${teamRate}%</div></div>`;
+
+  const medals=['🥇','🥈','🥉'];
+  const maxRev = Math.max(1,...stats.map(s=>s.revenue));
+  document.getElementById('lb-rows').innerHTML = stats.length ? stats.map((s,i)=>{
+    const col = s.r.color||'#3b82f6';
+    const isMe= s.r.alias===currentUser?.alias;
+    return `<div class="lb-row ${isMe?'me':''}">
+      <div class="lb-rank">${medals[i]||'#'+(i+1)}</div>
+      <div class="lb-av" style="background:${col}18;color:${col};border:1px solid ${col}33;width:36px;height:36px;border-radius:8px">${inits(s.r)}</div>
+      <div class="lb-info" style="flex:1">
+        <div class="lb-name">${esc(s.r.fname||'')} ${esc(s.r.lname||'')} ${isMe?'<span style="font-size:9px;background:var(--blue-g);color:var(--blue);padding:1px 6px;border-radius:4px;font-family:var(--mono)">YOU</span>':''}</div>
+        <div class="lb-role">${s.r.role||'Rep'} · ${s.r.areaId?(DB.areas.find(a=>a.id===s.r.areaId)?.name||'—'):'No Territory'}</div>
+        <div class="lb-bar-track"><div class="lb-bar-fill" style="width:${Math.max(2,(s.revenue/maxRev)*100)}%;background:${col}"></div></div>
+      </div>
+      <div class="lb-stat"><div class="lb-stat-val" style="color:#34d399">$${(s.revenue/1000).toFixed(0)}K</div><div class="lb-stat-lbl">Revenue</div></div>
+      <div class="lb-stat"><div class="lb-stat-val">${s.sold}</div><div class="lb-stat-lbl">Sales</div></div>
+      <div class="lb-stat"><div class="lb-stat-val" style="color:#a78bfa">${s.closePct.toFixed(1)}%</div><div class="lb-stat-lbl">Close %</div></div>
+      <div class="lb-stat"><div class="lb-stat-val">${s.leads}</div><div class="lb-stat-lbl">Leads</div></div>
+      <div class="lb-stat"><div class="lb-stat-val" style="color:#60a5fa">${s.insts}</div><div class="lb-stat-lbl">Installs</div></div>
+    </div>`;
+  }).join('') : '<div class="empty-state"><div class="empty-ico">🏆</div><div class="empty-title">No reps yet</div><div class="empty-sub">Add team members to see the leaderboard</div></div>';
+}
+
+// ─── RENDER: APPOINTMENTS ─────────────────────────────────────────
+function renderAppts(){
+  const now=new Date();
+  const all=[...DB.appts].sort((a,b)=>new Date(a.date+'T'+(a.time||'00:00'))-new Date(b.date+'T'+(b.time||'00:00')));
+  const up=all.filter(a=>{try{return new Date(a.date+'T'+(a.time||'00:00'))>=now;}catch(e){return false;}});
+  const pa=all.filter(a=>{try{return new Date(a.date+'T'+(a.time||'00:00'))<now;}catch(e){return false;}}).reverse();
+  document.getElementById('appt-sub').textContent=`${up.length} upcoming · ${pa.length} past`;
+  const apptCard=list=>`<div style="padding:0">${list.length?list.map(a=>`
+    <div class="feed-item" style="padding:11px 16px">
+      <div class="feed-ico" style="background:var(--violet-g);font-size:13px">📅</div>
+      <div class="feed-body">
+        <div class="feed-title">${esc(a.cust||'—')}</div>
+        <div class="feed-sub">${timeStr(a.time)} · ${dateStr(a.date)} · ${TYPE_LABELS[a.type]||a.type||'Appt'}</div>
+        <div class="feed-when">${esc(a.addr||'')} · ${esc(repName(a.rep))}</div>
+        ${a.notes?`<div class="feed-when" style="margin-top:2px;color:var(--t2)">${esc(a.notes)}</div>`:''}
+      </div>
+    </div>`).join('') : '<div class="empty-state" style="padding:24px"><div class="empty-ico">📅</div><div class="empty-sub">None</div></div>'}</div>`;
+  document.getElementById('appts-upcoming').innerHTML=apptCard(up.slice(0,25));
+  document.getElementById('appts-past').innerHTML=apptCard(pa.slice(0,25));
+}
+const TYPE_LABELS={demo:'Demo',followup:'Follow-up',close:'Close',install:'Install Walkthrough'};
+
+function saveAppt(){
+  const cust=document.getElementById('ac').value.trim();
+  const addr=document.getElementById('aa').value.trim();
+  const date=document.getElementById('ad').value;
+  const time=document.getElementById('at2').value;
+  if(!cust||!date){toast('Enter customer name and date','warn');return;}
+  const a={
+    id:IDs.appt++, cust, addr,
+    phone:document.getElementById('aph').value.trim(),
+    date, time,
+    type:document.getElementById('aty').value,
+    rep:document.getElementById('ar').value,
+    notes:document.getElementById('an').value.trim(),
+    createdAt:tsNow(), updatedAt:tsNow(),
+  };
+  DB.appts.push(a);
+  saveAll();
+  renderAppts();
+  renderDash();
+  closeModal('modal-appt');
+  addFeed('📅','Appointment set',`${cust} · ${dateStr(date)}`);
+  toast('Appointment scheduled','ok');
+}
+
+// ─── RENDER: TEAM ─────────────────────────────────────────────────
+function renderTeam(){
+  document.getElementById('team-sub').textContent=`${DB.reps.length} team members`;
+  document.getElementById('team-grid').innerHTML=DB.reps.length?DB.reps.map(r=>{
+    const rid=r.alias||r.id;
+    const leads=DB.pins.filter(p=>p.rep===rid).length;
+    const sold=DB.pins.filter(p=>p.rep===rid&&p.status==='sold').length;
+    const rev=DB.pins.filter(p=>p.rep===rid&&p.status==='sold').reduce((t,p)=>t+(+p.revenue||0),0);
+    const col=r.color||'#3b82f6';
+    return `<div class="card">
+      <div style="height:3px;background:${col}"></div>
+      <div style="padding:16px">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+          <div style="width:38px;height:38px;border-radius:10px;background:${col}18;color:${col};border:1px solid ${col}33;display:flex;align-items:center;justify-content:center;font-family:var(--head);font-size:14px">${inits(r)}</div>
+          <div>
+            <div style="font-weight:700;font-size:13px;color:var(--t0)">${esc(r.fname||'')} ${esc(r.lname||'')}</div>
+            <div style="font-size:9px;font-family:var(--mono);color:var(--t2);text-transform:uppercase;letter-spacing:.5px">${r.role||'Rep'} · ${r.areaId?(DB.areas.find(a=>a.id===r.areaId)?.name||'—'):'No Territory'}</div>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          <div style="text-align:center;background:var(--s1);border-radius:7px;padding:8px"><div style="font-family:var(--head);font-size:16px;color:var(--t0)">${leads}</div><div style="font-size:8.5px;font-family:var(--mono);color:var(--t2)">LEADS</div></div>
+          <div style="text-align:center;background:var(--s1);border-radius:7px;padding:8px"><div style="font-family:var(--head);font-size:16px;color:#34d399">${sold}</div><div style="font-size:8.5px;font-family:var(--mono);color:var(--t2)">SOLD</div></div>
+          <div style="text-align:center;background:var(--s1);border-radius:7px;padding:8px"><div style="font-family:var(--head);font-size:16px;color:#60a5fa">$${(rev/1000).toFixed(0)}K</div><div style="font-size:8.5px;font-family:var(--mono);color:var(--t2)">REV</div></div>
+        </div>
+      </div>
+    </div>`;
+  }).join('') : '<div style="grid-column:1/-1"><div class="empty-state"><div class="empty-ico">👥</div><div class="empty-title">No reps yet</div></div></div>';
+}
+
+function saveRep(){
+  const fn=document.getElementById('rf').value.trim();
+  const ln=document.getElementById('rl').value.trim();
+  if(!fn){toast('Enter first name','warn');return;}
+  const r={
+    id:IDs.rep++,
+    alias:`${fn.toLowerCase()}.${ln.toLowerCase()}`.replace(/\s/g,''),
+    fname:fn,lname:ln,
+    role:document.getElementById('rr').value,
+    phone:document.getElementById('rp2').value.trim(),
+    areaId:document.getElementById('ra').value,
+    color:`hsl(${Math.round(Math.random()*360)},60%,55%)`,
+    createdAt:tsNow(),
+  };
+  DB.reps.push(r);
+  saveAll();
+  renderTeam();
+  populateRepSelects();
+  closeModal('modal-rep');
+  toast('Team member added','ok');
+}
+
+// ─── RENDER: TERRITORIES ─────────────────────────────────────────
+function renderTerritories(){
+  document.getElementById('territories-grid').innerHTML=DB.areas.length?DB.areas.map(a=>{
+    const pins=DB.pins.filter(p=>p.areaId===a.id);
+    const sold=pins.filter(p=>p.status==='sold');
+    const rev=sold.reduce((t,p)=>t+(+p.revenue||0),0);
+    const rate=pins.length>0?(sold.length/pins.length*100).toFixed(1):0;
+    const rep=DB.reps.find(r=>(r.alias||r.id)===a.repId||r.id===a.repId);
+    return `<div class="card">
+      <div style="height:3px;background:${a.color||'#3b82f6'}"></div>
+      <div style="padding:16px">
+        <div style="font-family:var(--head);font-size:14px;color:var(--t0);margin-bottom:3px">${esc(a.name)}</div>
+        <div style="font-size:10px;font-family:var(--mono);color:var(--t2);margin-bottom:12px">ZIP ${a.zip||'—'} · ${rep?esc(rep.fname+' '+rep.lname):'Unassigned'}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+          <div style="text-align:center;background:var(--s1);border-radius:7px;padding:8px"><div style="font-family:var(--head);font-size:15px">${pins.length}</div><div style="font-size:8px;font-family:var(--mono);color:var(--t2)">DOORS</div></div>
+          <div style="text-align:center;background:var(--s1);border-radius:7px;padding:8px"><div style="font-family:var(--head);font-size:15px;color:#34d399">${sold.length}</div><div style="font-size:8px;font-family:var(--mono);color:var(--t2)">SOLD</div></div>
+          <div style="text-align:center;background:var(--s1);border-radius:7px;padding:8px"><div style="font-family:var(--head);font-size:15px;color:#a78bfa">${rate}%</div><div style="font-size:8px;font-family:var(--mono);color:var(--t2)">RATE</div></div>
+        </div>
+        <div style="font-size:11px;font-family:var(--mono);color:#34d399;font-weight:600">Revenue: $${(rev/1000).toFixed(0)}K</div>
+        <div class="prog" style="margin-top:6px"><div class="prog-fill" style="width:${Math.min(100,+rate*4)}%;background:${a.color||'#3b82f6'}"></div></div>
+      </div>
+    </div>`;
+  }).join('') : '<div style="grid-column:1/-1"><div class="empty-state"><div class="empty-ico">🗾</div><div class="empty-title">No territories yet</div></div></div>';
+}
+
+function saveArea(){
+  const n=document.getElementById('zn').value.trim();
+  if(!n){toast('Enter territory name','warn');return;}
+  const a={
+    id:'area_'+Date.now(),
+    name:n,zip:document.getElementById('zz').value.trim(),
+    repId:document.getElementById('zr').value,
+    notes:document.getElementById('zo').value.trim(),
+    color:`hsl(${Math.round(Math.random()*360)},55%,50%)`,
+    createdAt:tsNow(),
+  };
+  DB.areas.push(a);
+  saveAll();
+  renderTerritories();
+  populateRepSelects();
+  closeModal('modal-area');
+  toast('Territory created','ok');
+}
+
+// Manual lead
+function saveManualLead(){
+  const fn=document.getElementById('ml-fn').value.trim();
+  const addr=document.getElementById('ml-addr').value.trim();
+  if(!addr){toast('Address required','warn');return;}
+  const id=IDs.pin++;
+  const pin={
+    id, lat:0, lng:0, addr,
+    fname:fn, lname:document.getElementById('ml-ln').value.trim(),
+    phone:document.getElementById('ml-ph').value.trim(),
+    email:document.getElementById('ml-em').value.trim(),
+    status:document.getElementById('ml-status').value,
+    rep:document.getElementById('ml-rep').value||currentUser?.alias||'',
+    areaId:'', revenue:0, product:'', installDate:'', installId:null,
+    history:[{action:'Lead added manually',status:document.getElementById('ml-status').value,
+              note:document.getElementById('ml-notes').value.trim(),ts:tsNow()}],
+    createdAt:tsNow(), updatedAt:tsNow(),
+  };
+  DB.pins.push(pin);
+  // Geocode in background
+  geocodeAddress(addr).then(coords=>{
+    if(coords){pin.lat=coords.lat;pin.lng=coords.lng;placeGMapPin(pin);saveAll(pin.id);updateMapStats();}
+  });
+  saveAll(pin.id);
+  renderLeads();
+  renderDash();
+  closeModal('modal-lead');
+  addFeed('📋','Lead added',addr);
+  toast('Lead added — geocoding address…','ok');
+}
+
+// ─── AUTH SYSTEM (no SEA — works on HTTP, file://, any host) ──────
+// Users stored in Gun as plain nodes: users/{alias} = {alias, passHash, profile}
+// Password hashed with djb2 + secret salt — no WebCrypto needed.
+
+const _LOCAL_USERS_KEY = 'ch_users_v5'; // localStorage user registry
+
+function initGun(){
+  _gun  = Gun({peers:GUN_RELAYS, localStorage:false});
+  _gApp = _gun.get(SYNC_NS);
+}
+
+/* ── Simple deterministic hash (no crypto dependency) ── */
+function hashPass(alias, pass){
+  const str = 'CH2025:' + alias + ':' + pass;
+  let h = 5381;
+  for(let i=0;i<str.length;i++) h = Math.imul(h,33)^str.charCodeAt(i);
+  // Second pass for avalanche
+  let h2 = 0x811c9dc5;
+  for(let i=0;i<str.length;i++){ h2^=str.charCodeAt(i); h2=Math.imul(h2,0x01000193); }
+  return (h>>>0).toString(16).padStart(8,'0')+(h2>>>0).toString(16).padStart(8,'0');
+}
+
+/* ── Local user registry (survives offline) ── */
+function getLocalUsers(){
+  try{ return JSON.parse(localStorage.getItem(_LOCAL_USERS_KEY)||'{}'); }
+  catch(e){ return {}; }
+}
+function saveLocalUser(alias, record){
+  const u=getLocalUsers(); u[alias]=record;
+  localStorage.setItem(_LOCAL_USERS_KEY, JSON.stringify(u));
+}
+
+/* ── Sync users to/from Gun so team members share accounts ── */
+function syncUsersFromGun(cb){
+  const fetched={};let pending=0;
+  _gApp.get('users').map().once((data,key)=>{
+    if(!data||!key) return;
+    pending++;
+    const local=getLocalUsers();
+    if(!local[key]){ // new user from another device
+      saveLocalUser(key,data);
+    }
+    pending--;
+    if(pending===0 && cb) cb();
+  });
+  setTimeout(()=>{ if(cb) cb(); },2500); // timeout fallback
+}
+
+function switchTab(t){
+  document.getElementById('tab-login').style.display   = t==='login'?'block':'none';
+  document.getElementById('tab-register').style.display= t==='register'?'block':'none';
+  document.getElementById('tab-login-btn').className   = 'atab'+(t==='login'?' on':'');
+  document.getElementById('tab-reg-btn').className     = 'atab'+(t==='register'?' on':'');
+}
+
+function doLogin(){
+  const alias=gv('a-user').toLowerCase().replace(/\s/g,'');
+  const pass=gv('a-pass');
+  if(!alias||!pass){setErr('login-err','Enter username and password');return;}
+  setErr('login-err','');
+  // Check local registry first (works offline)
+  const users=getLocalUsers();
+  if(users[alias]){
+    _verifyAndLogin(alias,pass,users[alias]);
+  } else {
+    // Try fetching from Gun (another device may have registered)
+    setErr('login-err','Looking up account…');
+    _gApp.get('users').get(alias).once(data=>{
+      if(data&&data.passHash){
+        saveLocalUser(alias,data);
+        _verifyAndLogin(alias,pass,data);
+      } else {
+        setErr('login-err','Account not found — check username or create one');
+      }
+    });
+    setTimeout(()=>{
+      if(document.getElementById('login-err').textContent==='Looking up account…')
+        setErr('login-err','Account not found — check username or create one');
+    },4000);
+  }
+}
+
+function _verifyAndLogin(alias,pass,record){
+  if(record.passHash!==hashPass(alias,pass)){
+    setErr('login-err','Wrong password');return;
+  }
+  currentUser={...record.profile,alias};
+  if(!currentUser.role)currentUser.role='rep';
+  sessionStorage.setItem('ch_sess',JSON.stringify({alias,passHash:record.passHash}));
+  bootApp();
+}
+
+function doRegister(){
+  const fn=gv('r-fn'),ln=gv('r-ln');
+  const alias=gv('r-user').toLowerCase().replace(/[^a-z0-9._]/g,'');
+  const pass=gv('r-pass');
+  const role=document.getElementById('r-role').value;
+  const inv=gv('r-invite');
+  if(!fn||!alias||pass.length<8){setErr('reg-err','Fill all fields · Password min 8 chars');return;}
+  if(!alias.match(/^[a-z0-9._]+$/)){setErr('reg-err','Username: letters, numbers, . _ only');return;}
+  if((role==='manager'||role==='admin')&&inv!==ADMIN_CODE){setErr('reg-err','Invalid invite code for that role');return;}
+  const users=getLocalUsers();
+  if(users[alias]){setErr('reg-err','Username already taken');return;}
+  setErr('reg-err','');
+  const passHash=hashPass(alias,pass);
+  const profile={alias,fname:fn,lname:ln,role,
+    color:'hsl('+Math.round(Math.random()*320+20)+',60%,55%)',
+    createdAt:tsNow()};
+  const record={alias,passHash,profile};
+  // Save locally + to Gun
+  saveLocalUser(alias,record);
+  _gApp.get('users').get(alias).put(record);
+  // Add to team roster
+  const rep={...profile,id:IDs.rep++};
+  DB.reps.push(rep);
+  currentUser={...profile};
+  sessionStorage.setItem('ch_sess',JSON.stringify({alias,passHash}));
+  saveAll();
+  bootApp();
+}
+
+function tryRestoreSession(){
+  const saved=sessionStorage.getItem('ch_sess');
+  if(saved){
+    try{
+      const {alias,passHash}=JSON.parse(saved);
+      const users=getLocalUsers();
+      if(users[alias]&&users[alias].passHash===passHash){
+        currentUser={...users[alias].profile,alias};
+        if(!currentUser.role)currentUser.role='rep';
+        bootApp(); return;
+      }
+    }catch(e){}
+  }
+  showAuth();
+}
+
+function showAuth(){
+  document.getElementById('auth').style.display='flex';
+  document.getElementById('app').style.display='none';
+}
+function showLogout(){
+  if(confirm('Sign out?')){
+    sessionStorage.removeItem('ch_sess');
+    currentUser=null; showAuth();
+  }
+}
+
+
+function startSync(){
+  // Subscribe: individual pins
+  _gApp.get('pins').map().on((raw,key)=>{
+    if(!raw||!raw.id) return;
+    _handlePin(raw);
+  });
+  // Subscribe: meta (installs, appts, reps, areas, feed, ids)
+  _gApp.get('meta').on(raw=>{
+    if(!raw) return;
+    _markLive();
+    try{
+      const tryArr=(v,fb)=>{const r=tryParse(v,fb);return Array.isArray(r)?r:fb;};
+      const m=typeof raw==='string'?JSON.parse(raw):raw;
+      if(m.installs) DB.installs=tryArr(m.installs,DB.installs);
+      if(m.appts)    DB.appts   =tryArr(m.appts,   DB.appts);
+      if(m.areas)    DB.areas   =tryArr(m.areas,   DB.areas);
+      if(m.feed)     DB.feed    =tryArr(m.feed,    DB.feed);
+      const reps=tryArr(m.reps,[]);
+      if(reps.length) DB.reps=reps;
+      const ids=tryParse(m.ids,null);
+      if(ids) Object.assign(IDs,ids);
+      renderAll();
+    }catch(e){console.error('[Sync]meta',e);}
+  });
+  // Safety: if no data in 6s, just boot clean
+  setTimeout(()=>{ if(!_syncReady){_markLive();renderAll();} },6000);
+}
+
+function _handlePin(raw){
+  const pin={
+    id:+raw.id, status:raw.status||'nh',
+    fname:raw.fname||'', lname:raw.lname||'',
+    addr:raw.addr||'', phone:raw.phone||'', email:raw.email||'',
+    lat:+raw.lat||0, lng:+raw.lng||0,
+    rep:String(raw.rep||''), areaId:String(raw.areaId||''),
+    revenue:+raw.revenue||0, product:raw.product||'',
+    installDate:raw.installDate||'', installStatus:raw.installStatus||'',
+    installId:raw.installId||null,
+    updatedAt:raw.updatedAt||'', createdAt:raw.createdAt||'',
+    history:tryParse(raw.histJson,[]),
+  };
+  const ex=DB.pins.find(p=>p.id===pin.id);
+  if(ex){
+    if(pin.updatedAt>(ex.updatedAt||'')){
+      Object.assign(ex,pin);
+      _pinQ.set(pin.id,'updated');
+      if(activePin===pin.id) renderDrawer(ex);
+    }
+  } else {
+    DB.pins.push(pin);
+    if(IDs.pin<=pin.id) IDs.pin=pin.id+1;
+    _pinQ.set(pin.id,'new');
+  }
+  clearTimeout(_uiTmr);
+  _uiTmr=setTimeout(()=>{
+    _markLive();
+    const newIds=[],updIds=[];
+    _pinQ.forEach((t,id)=>{ t==='new'?newIds.push(id):updIds.push(id); });
+    _pinQ.clear();
+    newIds.forEach(id=>{const p=DB.pins.find(x=>x.id===id);if(p&&!gMarkers[id])placeGMapPin(p);});
+    updIds.forEach(id=>{const p=DB.pins.find(x=>x.id===id);if(p)updatePinOnMap(p);});
+    updateMapStats();
+    renderAll();
+    if(newIds.length||updIds.length){
+      document.getElementById('sync-ts').textContent='↑ '+new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      toast(`☁ ${newIds.length?newIds.length+' new':''} ${updIds.length?updIds.length+' updated':''}`.trim(),'info');
+    }
+  },150);
+}
+
+function _markLive(){
+  if(_syncReady) return;
+  _syncReady=true;
+  document.getElementById('conn-dot').className='conn-dot live';
+  document.getElementById('conn-lbl').textContent='Live Sync';
+  toast('☁ Connected — live sync active','ok');
+}
+
+function _pushPin(pin){
+  if(!_gApp) return;
+  _gApp.get('pins').get(String(pin.id)).put({
+    id:pin.id, status:pin.status||'nh',
+    fname:pin.fname||'', lname:pin.lname||'',
+    addr:pin.addr||'', phone:pin.phone||'', email:pin.email||'',
+    lat:+pin.lat||0, lng:+pin.lng||0,
+    rep:String(pin.rep||''), areaId:String(pin.areaId||''),
+    revenue:+pin.revenue||0, product:pin.product||'',
+    installDate:pin.installDate||'', installStatus:pin.installStatus||'',
+    installId:pin.installId||null,
+    updatedAt:pin.updatedAt||tsNow(), createdAt:pin.createdAt||tsNow(),
+    histJson:JSON.stringify((pin.history||[]).slice(0,40)),
+  });
+}
+
+function _pushMeta(){
+  if(!_gApp) return;
+  clearTimeout(_metaTmr);
+  _metaTmr=setTimeout(()=>{
+    _gApp.get('meta').put(JSON.stringify({
+      installs: JSON.stringify(DB.installs),
+      appts:    JSON.stringify(DB.appts),
+      areas:    JSON.stringify(DB.areas),
+      reps:     JSON.stringify(DB.reps),
+      feed:     JSON.stringify(DB.feed.slice(0,80)),
+      ids:      JSON.stringify(IDs),
+    }));
+  },400);
+}
+
+// ─── SAVE / LOAD ──────────────────────────────────────────────────
+function saveAll(pinId){
+  // localStorage
+  try{
+    localStorage.setItem(SK, JSON.stringify({
+      pins:DB.pins, installs:DB.installs, appts:DB.appts,
+      areas:DB.areas, reps:DB.reps, feed:DB.feed, ids:IDs
+    }));
+  }catch(e){console.warn('localStorage full',e);}
+  // Gun.js sync
+  if(pinId!==undefined){
+    const pin=DB.pins.find(p=>p.id===pinId);
+    if(pin) _pushPin(pin);
+  }
+  _pushMeta();
+}
+
+function loadAll(){
+  try{
+    const raw=localStorage.getItem(SK);
+    if(raw){
+      const s=JSON.parse(raw);
+      if(s.pins)     DB.pins     =s.pins;
+      if(s.installs) DB.installs =s.installs;
+      if(s.appts)    DB.appts    =s.appts;
+      if(s.areas)    DB.areas    =s.areas;
+      if(s.reps&&s.reps.length) DB.reps=s.reps;
+      if(s.feed)     DB.feed     =s.feed;
+      if(s.ids)      Object.assign(IDs,s.ids);
+    }
+  }catch(e){console.warn('loadAll error',e);}
+}
+
+// ─── BOOT ─────────────────────────────────────────────────────────
+function bootApp(){
+  document.getElementById('auth').style.display='none';
+  document.getElementById('app').style.display='block';
+  // Update nav user display
+  document.getElementById('nav-uname').textContent=currentUser?.fname||currentUser?.alias||'User';
+  document.getElementById('nav-urole').textContent=(currentUser?.role||'rep').toUpperCase();
+  document.getElementById('nav-av').textContent=((currentUser?.fname||'?')[0]+(currentUser?.lname||'')[0]).toUpperCase()||'?';
+  loadAll();
+  populateRepSelects();
+  renderAll();
+  startSync();
+  loadMapsAPI();
+  startOutageMonitor();
+  document.getElementById('dash-date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+}
+
+function loadMapsAPI(){
+  if(window.google&&window.google.maps){initMap();return;}
+  const s=document.createElement('script');
+  s.src=`https://maps.googleapis.com/maps/api/js?key=${MAPS_KEY}&libraries=marker,places,geometry&callback=initMap&loading=async`;
+  s.async=true;s.defer=true;
+  document.head.appendChild(s);
+}
+
+function renderAll(){
+  renderDash();
+  renderLeads();
+  renderInstalls();
+  renderLeaderboard();
+  renderAppts();
+  renderTeam();
+  renderTerritories();
+  populateRepSelects();
+}
+
+// ─── OUTAGE MONITORING ────────────────────────────────────────────
+function startOutageMonitor(){
+  window.addEventListener('online', ()=>{
+    hideOutage();
+    toast('✓ Internet restored — syncing','ok');
+    _pushMeta();
+  });
+  window.addEventListener('offline', ()=>{
+    showOutage('📡','No internet — working offline · All data saved locally','#1e3a5f');
+  });
+  // Poll weather alerts every 5 min
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(pos=>{
+      checkWeather(pos.coords.latitude,pos.coords.longitude);
+      setInterval(()=>checkWeather(pos.coords.latitude,pos.coords.longitude), 5*60*1000);
+    },()=>{});
+  }
+}
+
+function showOutage(ico, msg, bg='#1e3a5f'){
+  const bar=document.getElementById('outage-bar');
+  bar.style.background=bg; bar.style.color='#fff';
+  document.getElementById('outage-ico').textContent=ico;
+  document.getElementById('outage-msg').textContent=msg;
+  bar.classList.add('show');
+  document.documentElement.style.setProperty('--nh','80px');
+}
+function hideOutage(){
+  document.getElementById('outage-bar').classList.remove('show');
+  document.documentElement.style.setProperty('--nh','52px');
+}
+
+async function checkWeather(lat,lng){
+  try{
+    const res=await fetch(`https://api.weather.gov/alerts/active?point=${lat.toFixed(4)},${lng.toFixed(4)}`,{signal:AbortSignal.timeout(4000)});
+    if(!res.ok) return;
+    const data=await res.json();
+    const severe=['Severe Thunderstorm Warning','Tornado Warning','Flash Flood Warning','High Wind Warning','Extreme Wind Warning'];
+    const alerts=(data.features||[]).filter(f=>severe.includes(f.properties?.event));
+    if(alerts.length){
+      const evt=alerts[0].properties.event;
+      showOutage('⚡',`${evt} in your area — use caution while canvassing`,'#7c2d12');
+    }
+  }catch(e){}
+}
+
+// ─── HELPERS ──────────────────────────────────────────────────────
+function nav(view, btn){
+  document.querySelectorAll('.view,.view-full').forEach(v=>v.classList.remove('on'));
+  const el=document.getElementById('v-'+view);
+  if(el) el.classList.add('on');
+  document.querySelectorAll('.ntab').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  else document.querySelectorAll('.ntab').forEach(b=>{if(b.getAttribute('onclick')?.includes("'"+view+"'"))b.classList.add('on');});
+}
+
+function openModal(id){ document.getElementById(id)?.classList.add('open'); }
+function closeModal(id){ document.getElementById(id)?.classList.remove('open'); }
+
+function populateRepSelects(){
+  const opts=`<option value="">— Select Rep —</option>`+DB.reps.map(r=>`<option value="${r.alias||r.id}">${esc(r.fname+' '+r.lname)}</option>`).join('');
+  ['ml-rep','csv-rep','csv-rep2','ar','rf','zr'].forEach(id=>{
+    const el=document.getElementById(id); if(!el) return;
+    const cur=el.value;
+    if(id==='rf'){ el.innerHTML=`<option value="">No Territory</option>`+DB.areas.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join(''); }
+    else if(id==='zr'){ el.innerHTML=`<option value="">Unassigned</option>`+DB.reps.map(r=>`<option value="${r.alias||r.id}">${esc(r.fname+' '+r.lname)}</option>`).join(''); }
+    else { el.innerHTML=opts; }
+    if(cur) el.value=cur;
+  });
+}
+
+function addFeed(ico,title,sub){
+  DB.feed.unshift({ico,title,sub,ts:tsNow()});
+  DB.feed=DB.feed.slice(0,120);
+}
+
+function repName(id){
+  const r=DB.reps.find(r=>(r.alias||r.id)===id||r.id===id||r.alias===id);
+  return r?`${r.fname||''} ${r.lname||''}`.trim():'—';
+}
+function inits(r){return(((r.fname||'')[0]||'')+((r.lname||'')[0]||'')).toUpperCase()||'?';}
+
+function tsNow(){return new Date().toISOString();}
+function ago(ts){
+  if(!ts)return'';
+  const d=(Date.now()-new Date(ts))/1000;
+  if(d<60)return'just now';
+  if(d<3600)return Math.floor(d/60)+'m ago';
+  if(d<86400)return Math.floor(d/3600)+'h ago';
+  return Math.floor(d/86400)+'d ago';
+}
+function dateStr(d){
+  try{return d?new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—';}catch(e){return d||'—';}
+}
+function timeStr(t){
+  if(!t)return'';
+  const[h,m]=t.split(':');const hr=+h;
+  return`${hr%12||12}:${m} ${hr<12?'AM':'PM'}`;
+}
+function esc(s){const d=document.createElement('div');d.textContent=String(s||'');return d.innerHTML;}
+function gv(id){return(document.getElementById(id)?.value||'').trim();}
+function setErr(id,msg){const e=document.getElementById(id);if(e)e.textContent=msg;}
+function tryParse(s,fb){try{return typeof s==='string'?JSON.parse(s):s;}catch(e){return fb;}}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+
+// Progress modal
+function showProgress(msg){
+  document.getElementById('prog-label').textContent=msg;
+  document.getElementById('prog-bar').style.width='0%';
+  document.getElementById('prog-status').textContent='';
+  document.getElementById('progress-modal').classList.add('show');
+}
+function setProgress(pct,msg){
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-status').textContent=msg;
+}
+function hideProgress(){document.getElementById('progress-modal').classList.remove('show');}
+
+// Toasts
+function toast(msg,type='info'){
+  const t=document.createElement('div');
+  t.className='toast '+type;t.textContent=msg;
+  const tc=document.getElementById('toasts');
+  if(tc){tc.prepend(t);setTimeout(()=>t.remove(),4200);}
+}
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-bg').forEach(bg=>{
+  bg.addEventListener('click',e=>{if(e.target===bg)bg.classList.remove('open');});
+});
+
+// Keyboard shortcuts
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    document.querySelectorAll('.modal-bg.open').forEach(m=>m.classList.remove('open'));
+    closeDrawer();
+  }
+});
+
+// ─── BOOT SEQUENCE ────────────────────────────────────────────────
+initGun();
+tryRestoreSession();
+</script>
+</body>
+</html>
